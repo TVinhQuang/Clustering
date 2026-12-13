@@ -49,9 +49,9 @@ Nhóm dự kiến dùng Python từ 3.9 trở lên và [marimo](https://marimo.i
 
 ### Notebook và kết quả
 
-Mỗi thí nghiệm sẽ có một notebook riêng trên [Molab](https://molab.marimo.io/) và các lần chạy tương ứng trên [Weights & Biases](https://wandb.ai/) (W&B). Dấu — cho biết tài nguyên chưa được công bố.
+Với mỗi thí nghiệm, nhóm sẽ giữ mã nguồn marimo (`.py`) trong `notebooks/` và chia sẻ bản `.ipynb` trên [Google Colab](https://colab.research.google.com/). Cột [Weights & Biases](https://wandb.ai/) (W&B) sẽ dẫn đến các lần chạy tương ứng. Dấu — cho biết tài nguyên chưa được công bố.
 
-| Notebook dự kiến trong `notebooks/` | Molab | W&B |
+| Notebook marimo dự kiến | Google Colab (`.ipynb`) | W&B |
 |---|:---:|:---:|
 | `01_real_datasets.py` | — | — |
 | `02_shape_datasets.py` | — | — |
