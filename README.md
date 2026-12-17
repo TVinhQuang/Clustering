@@ -140,14 +140,16 @@ python notebooks/build_colab.py
 
 ## Weights & Biases – Experiment Tracking
 
-[Project classix-reproduction](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction) đã được tạo và xác minh ở entity `fastthe51-c-nh-n`. **Project hiện ở chế độ Private.** Các run dưới đây đã kiểm tra ở máy cục bộ, chưa có URL run được xác minh trên máy chủ.
+[Project classix-reproduction](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction) thuộc entity `fastthe51-c-nh-n`. Nhóm đã kiểm tra quyền **Public** bằng cách truy vấn API ẩn danh (`USER_READ`, `readOnly=true`) và xác nhận ba run bên dưới đều ở trạng thái `finished`. Để đọc kết quả hiện tại, chọn bản **01 cập nhật** và **02 Shape**.
 
-| Thực nghiệm | Run cục bộ | Trạng thái |
+| Thực nghiệm | Run W&B | Đã đối chiếu |
 |---|---|---|
-| 01 bản gốc | `ffk675ye` | Khớp số đo gốc, giữ riêng bản đã lọc thông tin máy |
-| 01 cập nhật | `ec0nlhas` | Offline, 567 số đo khớp CSV, 4 bảng và 5 hình |
-| 02 Shape | `ufqwardh` | Offline, 1.134 số đo khớp CSV, 4 bảng và 8 hình |
+| 01 bản gốc | [ffk675ye](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ffk675ye) | 270 số đo khớp với bản lưu gốc đã lọc thông tin máy |
+| **01 cập nhật** | [ec0nlhas](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ec0nlhas) | 567 số đo, 4 bảng và 5 hình |
+| **02 Shape** | [ufqwardh](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ufqwardh) | 1.134 số đo, 4 bảng và 8 hình |
 | 03 và 04 | — | Chưa triển khai |
+
+Nhóm đã tải lại 8 bảng của hai run mới, so từng bảng với CSV, kiểm tra số đo, cấu hình và đối chiếu 13 hình với tệp PNG trong repo. Bản 01 gốc giữ số đo của lần chạy trước nên thời gian có thể khác bản cập nhật.
 
 [Mã tracking](src/tracking.py) mặc định tắt, không cần tài khoản để chạy hai thực nghiệm. Mỗi run mới dùng một nhóm `experiment-01-real-datasets` hoặc `experiment-02-shape-datasets`. Mỗi bảng ghi rõ nguồn `group` (nhóm tự cài), `sklearn` (DBSCAN) hoặc `author` (nhãn tham khảo). Hình và bảng được ghi sau khi có kết quả.
 
@@ -170,6 +172,14 @@ $run = Read-Host "Đường dẫn thư mục offline-run đã kiểm tra"
 wandb sync --entity $env:WANDB_ENTITY --project $env:WANDB_PROJECT --skip-console --no-sync-tensorboard "$run"
 ```
 
+**Lưu ý với W&B 0.24.2.** Nếu lệnh chuẩn báo đã đồng bộ nhưng không tạo run do lỗi `ServerSettings`, kiểm tra trực tiếp ID trên project. Chỉ khi xác nhận ID chưa tồn tại, chọn đúng thư mục đã rà soát và dùng lệnh sau. Nhóm đã dùng cách này để tải ba run bên trên. Cờ `--no-skip-synced` bỏ qua dấu đã đồng bộ tại máy. Không chạy lại lệnh cho những ID đã có trên máy chủ.
+
+```powershell
+wandb beta sync --entity $env:WANDB_ENTITY --project $env:WANDB_PROJECT --no-skip-synced "$run"
+```
+
+Sau khi tải, kiểm tra trạng thái `finished`, config, bảng và hình trên W&B. Danh sách run và chỉ số tổng hợp có thể xuất hiện chậm hơn trang chi tiết từng run.
+
 **Trên Google Colab**, để ghi online, thêm một ô trước ô chuẩn bị dữ liệu trong phiên riêng. Dùng lời nhắc đăng nhập của W&B. Không lưu thông tin đăng nhập trong notebook hoặc kết quả chia sẻ. Chọn `offline` và bỏ dòng đăng nhập nếu chỉ muốn ghi tại máy ảo. Tải thư mục kết quả về trước khi kết thúc phiên.
 
 ```python
@@ -183,7 +193,7 @@ os.environ["WANDB_MODE"] = "online"
 wandb.login()
 ```
 
-Chỉ chuyển quyền xem của project sang **Public** sau khi rà soát tệp và metadata. Giữ quyền ghi cho thành viên được phép. Các thư mục log W&B được Git bỏ qua.
+Các run trong project được công khai để giảng viên xem. Trước khi ghi thêm run, hãy kiểm tra tệp đính kèm và thông tin máy. Git bỏ qua thư mục log W&B.
 
 ## Chạy thử CLASSIX
 
