@@ -1,0 +1,121 @@
+{
+  "experiment": "experiment-01-real-datasets",
+  "seed": 2026,
+  "preprocessing": "Z-score, ddof=0, original row order, no ID",
+  "metric": "euclidean",
+  "noise_scoring": "include -1 as one label",
+  "strict_accuracy": "exclude -1 from matching, divide by all samples",
+  "runtime": "seconds, one fit excluding external preprocessing and evaluation",
+  "distance_scope": "explicit pairs only, cKDTree queries reported separately",
+  "density_default": "union",
+  "reference_density": "min_ball",
+  "sha256": {
+    "Iris": "3c8964d98c6f5c02decf16f88edd0e9ec3d418da944b9fdf67f4737a6b09397e",
+    "Wine": "21730e61ba56f252b5e9ba9144d095c9ec98d8b70ab20165d0515a8f37a7f515",
+    "Seeds": "80c6d0797cae333cd8f63260807f26d29e7060e0e5d467e7ae88e18c711bb88b"
+  },
+  "reference_version": "1.5.3",
+  "reference_source_sha256": "76fa6ae9db7c10eec2de5adfe16700c9516433393d34fa3e2d05a0ce619d0ff0",
+  "python": "3.12.14",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.7.2",
+    "matplotlib": "3.11.2"
+  },
+  "models": {
+    "Iris": {
+      "dbscan": {
+        "eps": 0.8,
+        "min_samples": 5,
+        "n_jobs": 1,
+        "metric": "euclidean"
+      },
+      "distance": {
+        "radius": 0.225,
+        "method": "distance",
+        "min_pts": 4,
+        "scale": 1.5,
+        "extent": "median_norm",
+        "outliers": "reassign",
+        "pc1_sign": "first_nonpositive"
+      },
+      "density": {
+        "radius": 0.275,
+        "method": "density",
+        "min_pts": 7,
+        "scale": 1.5,
+        "extent": "median_norm",
+        "outliers": "reassign",
+        "pc1_sign": "first_nonpositive"
+      }
+    },
+    "Wine": {
+      "dbscan": {
+        "eps": 2.425,
+        "min_samples": 5,
+        "n_jobs": 1,
+        "metric": "euclidean"
+      },
+      "distance": {
+        "radius": 0.425,
+        "method": "distance",
+        "min_pts": 4,
+        "scale": 1.5,
+        "extent": "median_norm",
+        "outliers": "reassign",
+        "pc1_sign": "first_nonpositive"
+      },
+      "density": {
+        "radius": 0.58,
+        "method": "density",
+        "min_pts": 7,
+        "scale": 1.5,
+        "extent": "median_norm",
+        "outliers": "reassign",
+        "pc1_sign": "first_nonpositive"
+      }
+    },
+    "Seeds": {
+      "dbscan": {
+        "eps": 0.875,
+        "min_samples": 5,
+        "n_jobs": 1,
+        "metric": "euclidean"
+      },
+      "distance": {
+        "radius": 0.15,
+        "method": "distance",
+        "min_pts": 9,
+        "scale": 1.5,
+        "extent": "median_norm",
+        "outliers": "reassign",
+        "pc1_sign": "first_nonpositive"
+      },
+      "density": {
+        "radius": 0.25,
+        "method": "density",
+        "min_pts": 7,
+        "scale": 1.5,
+        "extent": "median_norm",
+        "outliers": "reassign",
+        "pc1_sign": "first_nonpositive"
+      }
+    }
+  },
+  "datasets": {
+    "Iris": {
+      "samples": 150,
+      "features": 4
+    },
+    "Wine": {
+      "samples": 178,
+      "features": 13
+    },
+    "Seeds": {
+      "samples": 210,
+      "features": 7
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Bản tham khảo của tác giả và tài liệu nội bộ
+/classix-master/
+/CODEX_PROGRESS.md
+/docs/clustering-paper.md
+/docs/DE_XUAT_BAI_BAO.md
+
+# Tệp tạm và môi trường Python
+/.tmp/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Trạng thái notebook và nhật ký cục bộ
+__marimo__/
+.ipynb_checkpoints/
+wandb/
+.env
+.env.*
+!.env.example
+_netrc
+.netrc
+*.wandb
+*.log
+*.pem
+*.key

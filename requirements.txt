@@ -1,0 +1,17 @@
+# Thực nghiệm 01 và 02, đã kiểm tra trên CPython 3.12
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+scikit-learn==1.7.2
+matplotlib==3.11.2
+Pillow==13.0.0
+
+# Notebook và theo dõi thực nghiệm
+marimo==0.19.11
+wandb==0.24.2
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+
+# Chỉ cần khi chạy lại bản tham khảo 1.5.3
+requests==2.34.2

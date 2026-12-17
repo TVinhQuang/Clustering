@@ -1,23 +1,23 @@
 # CLASSIX · Phân cụm và ứng dụng
 
-**Khi nào nên ghép các nhóm điểm theo khoảng cách, khi nào nên dựa vào mật độ?** Nhóm sẽ tự cài đặt CLASSIX bằng Python và so sánh hai cách ghép này trên dữ liệu thực và các cụm có hình dạng phức tạp.
+**Khi nào nên ghép các nhóm điểm theo khoảng cách, khi nào nên dựa vào mật độ?** Nhóm đã cài đặt CLASSIX bằng Python để so sánh hai cách ghép này trên dữ liệu thực và các cụm có hình dạng phức tạp.
 
-> **Trạng thái** — Nhóm đã chọn bài báo và phác thảo bốn thí nghiệm. Kho hiện có README khởi đầu. Mã nguồn, notebook và kết quả sẽ được bổ sung trong quá trình thực hiện.
+> **Đã tái hiện hai thực nghiệm trên 9 bộ dữ liệu.** Cả 108 giá trị của phần Bảng 2 và 5 đã chọn đều khớp khi làm tròn hai chữ số. Phân hoạch CLASSIX của nhóm trùng với mã tác giả ở 18/18 cấu hình. Thực nghiệm 03, 04 và báo cáo IEEE chưa triển khai.
 
 ## Bài báo nghiên cứu
 
 Xinye Chen và Stefan Güttel (2024). **[Fast and explainable clustering based on sorting](https://doi.org/10.1016/j.patcog.2024.110298)**. *Pattern Recognition*, tập 150, bài 110298.
 
-[Đọc toàn văn trên arXiv](https://arxiv.org/pdf/2202.01456) · [Mã nguồn của tác giả](https://github.com/nla-group/classix)
+[Đọc PDF trong dự án](paper/paper.pdf) · [Bản arXiv v2](https://arxiv.org/pdf/2202.01456v2) · [Mã nguồn của tác giả](https://github.com/nla-group/classix)
 
 CLASSIX sắp xếp các điểm theo hình chiếu lên thành phần chính thứ nhất. Thứ tự này giúp thuật toán bỏ qua nhiều phép tính khoảng cách khi gom các điểm gần nhau thành nhóm nhỏ. Sau đó, thuật toán ghép các nhóm thành cụm theo một trong hai tiêu chí.
 
 | Cách ghép | Câu hỏi quyết định |
 |---|---|
 | Theo khoảng cách | Hai điểm khởi đầu của hai nhóm có đủ gần nhau không? |
-| Theo mật độ | Vùng giao giữa hai lân cận có mật độ điểm ít nhất bằng mật độ của vùng hợp không? |
+| Theo mật độ | Mật độ vùng giao có đạt ngưỡng của công thức (4) hoặc của bản tác giả 1.5.3 không? |
 
-Nhóm sẽ cài đặt thuật toán dựa trên mô tả trong bài báo. Mã nguồn của tác giả chỉ dùng để kiểm tra và đối chiếu kết quả.
+Nhóm cài đặt thuật toán dựa trên mô tả trong bài báo. Mã nguồn của tác giả chỉ dùng để kiểm tra và đối chiếu kết quả.
 
 ## Kế hoạch thực nghiệm
 
@@ -30,11 +30,66 @@ Hai thí nghiệm đầu tái hiện một phần kết quả gốc. Số bảng
 | **03 · Vai trò của điểm đại diện** | Giữ nguyên các nhóm ban đầu và ngưỡng ghép. Thay điểm khởi đầu bằng trọng tâm khi ghép theo khoảng cách để đo ảnh hưởng của lựa chọn này. | Thí nghiệm loại bỏ hoặc thay thế thành phần (*ablation study*) do nhóm thiết kế |
 | **04 · Dữ liệu mới** | Kiểm tra khả năng phân cụm trên [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) với 569 mẫu và 30 thuộc tính. | Đánh giá trên dữ liệu ngoài bài báo |
 
-### Cách đánh giá
+## Kết quả 01 · Dữ liệu thực
 
-Nhóm sẽ báo cáo độ chính xác sau khi ghép nhãn bằng thuật toán Hungarian (**ACC**), thông tin tương hỗ chuẩn hóa (**NMI**) và chỉ số Rand hiệu chỉnh (**ARI**).
+ARI dưới đây dùng nhãn thật để đánh giá, giá trị cao hơn tương ứng với mức đồng thuận cao hơn.
 
-Khi đối chiếu với tác giả, nhóm sẽ tính thêm các chỉ số tương ứng trong bảng gốc, trình bày sai lệch tương đối và phân tích nguyên nhân. Riêng thí nghiệm 04, nhóm sẽ chọn cấu hình trước khi dùng nhãn thật để đánh giá.
+| Dữ liệu | DBSCAN | CLASSIX Distance | CLASSIX Density |
+|---|---:|---:|---:|
+| Iris | 0,551755 | 0,564204 | **0,833983** |
+| Wine | 0,435853 | 0,468680 | **0,799222** |
+| Seeds | 0,398823 | 0,695184 | **0,705889** |
+
+Đối chiếu riêng hai bản cài đặt CLASSIX cho ARI bằng 1 trên cả sáu cấu hình. Sai lệch tương đối lớn nhất so với bảng in là 0,9425% ở ARI của DBSCAN trên Wine. Phần [giải thích và kiểm chứng](docs/04_experiment01.md) trình bày hướng PC1, công thức Beta, đường nối giữa các nhóm và giới hạn khi so sánh.
+
+Trên Seeds Distance, 175/210 mẫu thuộc cụm nhỏ. Khi giữ nhãn nhiễu, độ phủ chỉ đạt 16,67%. Gán lại giúp ARI tăng từ 0,0181 lên 0,6952. [So sánh chính sách ngoại lai](docs/04_experiment01.md) giữ nguyên các bước gom và ghép. Trên Compound ở thực nghiệm 02, gán lại làm ARI giảm ở cả hai biến thể.
+
+## Kết quả 02 · Hình dạng cụm
+
+| Dữ liệu | DBSCAN | CLASSIX Distance | CLASSIX Density |
+|---|---:|---:|---:|
+| Aggregation | 0,901835 | 0,915976 | **0,964185** |
+| Compound | **0,916403** | 0,820885 | 0,845842 |
+| Flame | 0,836236 | 0,869513 | **0,966656** |
+| Jain | 0,938058 | **1** | **1** |
+| Pathbased | **0,745579** | 0,611814 | 0,680335 |
+| Spiral | **1** | 0,970979 | **1** |
+
+DBSCAN đạt ARI cao nhất trên Compound và Pathbased, đồng thời để lại 80 và 134 điểm nhiễu. Trên Pathbased, 109 trong 110 điểm của một lớp được gán −1. Nếu không cho nhãn nhiễu ghép với lớp thật, ACC của DBSCAN giảm từ 0,9133 xuống 0,5500. Density đạt 0,8733 và gán cụm cho đủ 300 điểm. [Phân tích Shape](docs/05_experiment02.md) giải thích tiền xử lý, khác biệt giữa công thức (4) và mã 1.5.3, cùng sai lệch lớn nhất 0,7108% của AMI trên Pathbased.
+
+![So sánh phân hoạch trên Pathbased](results/02_shape_datasets/figures/Pathbased.png)
+
+## Đọc kết quả đã lưu
+
+| Nội dung | Thực nghiệm 01 | Thực nghiệm 02 |
+|---|---|---|
+| Tham số, phiên bản và SHA-256 | [config.json](results/01_real_datasets/config.json) | [config.json](results/02_shape_datasets/config.json) |
+| Điểm, số cụm, nhiễu, độ phủ và thời gian | [15 dòng](results/01_real_datasets/scores.csv) | [30 dòng](results/02_shape_datasets/scores.csv) |
+| Sai lệch với số in và mã tham khảo | [36 ô](results/01_real_datasets/comparison.csv) | [72 ô](results/02_shape_datasets/comparison.csv) |
+| Nhóm, cạnh, truy vấn và thời gian từng bước | [diagnostics.csv](results/01_real_datasets/diagnostics.csv) | [diagnostics.csv](results/02_shape_datasets/diagnostics.csv) |
+| So sánh giữ nhiễu và gán lại | [outliers.csv](results/01_real_datasets/outliers.csv) | [outliers.csv](results/02_shape_datasets/outliers.csv) |
+| Phân hoạch, chỉ số, sai lệch | [5 hình PNG và PDF](results/01_real_datasets/figures/) | [8 hình PNG và PDF](results/02_shape_datasets/figures/) |
+
+ACC dùng ghép Hungarian. Cả sáu chỉ số chính gồm ACC, NMI, ARI, AMI, FMI và V-Measure đều chấm trên mọi mẫu, coi −1 là một nhãn dự đoán. Khi đếm cụm và tính ACC_strict, chỉ xét các cụm hợp lệ. Mẫu số của ACC_strict vẫn là toàn bộ tập. Độ phủ là tỷ lệ mẫu có nhãn khác −1. Bài báo chỉ in ARI, AMI, FMI và V-Measure cho các so sánh này.
+
+Các cột thời gian đo một lần fit. Các cột `pairs_*` chỉ đếm cặp tính trực tiếp, số tâm truy vấn cKDTree được báo riêng. PCA hai chiều chỉ dùng vẽ ở 01. Hình Shape dùng tọa độ gốc. Các tệp PNG có độ phân giải 360 dpi, kèm PDF để chèn báo cáo.
+
+## Cấu trúc dự án
+
+```text
+Clustering/
+├── paper/
+│   └── paper.pdf       # Bài báo CLASSIX
+├── classix-master/     # Mã tham khảo của tác giả, chỉ lưu trên máy
+├── docs/               # Tài liệu nghiên cứu
+├── src/                # Mã nguồn do nhóm tự viết
+├── notebooks/          # Notebook thực nghiệm
+├── data/               # Dữ liệu thực nghiệm
+├── results/            # Bảng kết quả và biểu đồ
+├── README.md
+├── requirements.txt
+└── .gitignore
+```
 
 ## Truy cập dự án
 
@@ -45,20 +100,111 @@ git clone https://github.com/TVinhQuang/Clustering.git
 cd Clustering
 ```
 
-Nhóm dự kiến dùng Python từ 3.9 trở lên và [marimo](https://marimo.io/) cho các notebook. Hướng dẫn cài đặt thư viện và chạy từ môi trường sạch sẽ đi kèm phiên bản mã nguồn đầu tiên.
+Môi trường đã kiểm tra dùng CPython **3.12**. Để chạy trong PowerShell tại thư mục gốc, tạo môi trường ảo nếu chưa có rồi cài các phiên bản đã dùng cho thực nghiệm.
 
-### Notebook và kết quả
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-Với mỗi thí nghiệm, nhóm sẽ giữ mã nguồn marimo (`.py`) trong `notebooks/` và chia sẻ bản `.ipynb` trên [Google Colab](https://colab.research.google.com/). Cột [Weights & Biases](https://wandb.ai/) (W&B) sẽ dẫn đến các lần chạy tương ứng. Dấu — cho biết tài nguyên chưa được công bố.
+Các lệnh bên dưới dùng `python` của môi trường ảo. Trên Windows có thể thay bằng `.\.venv\Scripts\python.exe`.
 
-| Notebook marimo dự kiến | Google Colab (`.ipynb`) | W&B |
-|---|:---:|:---:|
-| `01_real_datasets.py` | — | — |
-| `02_shape_datasets.py` | — | — |
-| `03_ablation_study.py` | — | — |
-| `04_new_dataset.py` | — | — |
+## Chạy thực nghiệm và mở notebook
 
-Liên kết đến dự án W&B của nhóm, phiên bản dữ liệu và báo cáo `Report.pdf` sẽ được cập nhật khi có bản công bố.
+| Thực nghiệm | Mã marimo | Google Colab | Tải tệp độc lập |
+|---|---|---|---|
+| 01 · Dữ liệu thực | [01_real_datasets.py](notebooks/01_real_datasets.py) | [Mở 01](https://colab.research.google.com/github/TVinhQuang/Clustering/blob/main/notebooks/01_real_datasets.ipynb) | [01.ipynb](notebooks/01_real_datasets.ipynb) |
+| 02 · Shape | [02_shape_datasets.py](notebooks/02_shape_datasets.py) | [Mở 02](https://colab.research.google.com/github/TVinhQuang/Clustering/blob/main/notebooks/02_shape_datasets.ipynb) | [02.ipynb](notebooks/02_shape_datasets.ipynb) |
+
+Trong Colab, chọn **Run all** với phiên Python mới cho từng notebook. Có thể tải tệp lên thủ công. Mỗi bản xuất kèm mã nhóm, dữ liệu và nhãn tham khảo. Nếu chạy trong repo, notebook ưu tiên tệp có sẵn. Nhóm đã kiểm tra bằng hai kernel Jupyter mới tại máy, mỗi thư mục ban đầu chỉ chứa một notebook. Chưa kiểm tra trực tiếp trên dịch vụ Colab.
+
+```bash
+python -m src.experiment01
+python -m src.experiment02
+```
+
+Mỗi lần chạy ghi lại bốn bảng CSV, một tệp cấu hình JSON và các hình trong thư mục tương ứng dưới `results/`. Thời gian đo thay đổi giữa các lần chạy. Có thể mở từng notebook marimo thay cho chạy lệnh thực nghiệm. Đặt `CLASSIX_OUTPUT` cho từng notebook nếu muốn lưu ở thư mục khác.
+
+```bash
+python -m marimo run notebooks/01_real_datasets.py
+python -m marimo run notebooks/02_shape_datasets.py
+```
+
+**Đối chiếu độc lập.** Mặc định notebook tính lại các chỉ số từ nhãn [01](data/reference01.json) và [02](data/reference02.json). Nếu muốn tạo lại nhãn, đặt [mã tác giả](https://github.com/nla-group/classix) 1.5.3 trong `classix-master/` với thư mục `classix/` và `exps/` ngay bên trong. Dùng bản Python không Cython. Chạy lần lượt hai lệnh đầu rồi chạy lại thực nghiệm. Lệnh cuối sinh cả hai notebook độc lập sau khi thay đổi mã, nhãn hoặc dữ liệu.
+
+```bash
+python -m src.reference01
+python -m src.reference02
+python notebooks/build_colab.py
+```
+
+## Weights & Biases – Experiment Tracking
+
+[Project classix-reproduction](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction) đã được tạo và xác minh ở entity `fastthe51-c-nh-n`. **Project hiện ở chế độ Private.** Các run dưới đây đã kiểm tra ở máy cục bộ, chưa có URL run được xác minh trên máy chủ.
+
+| Thực nghiệm | Run cục bộ | Trạng thái |
+|---|---|---|
+| 01 bản gốc | `ffk675ye` | Khớp số đo gốc, giữ riêng bản đã lọc thông tin máy |
+| 01 cập nhật | `ec0nlhas` | Offline, 567 số đo khớp CSV, 4 bảng và 5 hình |
+| 02 Shape | `ufqwardh` | Offline, 1.134 số đo khớp CSV, 4 bảng và 8 hình |
+| 03 và 04 | — | Chưa triển khai |
+
+[Mã tracking](src/tracking.py) mặc định tắt, không cần tài khoản để chạy hai thực nghiệm. Mỗi run mới dùng một nhóm `experiment-01-real-datasets` hoặc `experiment-02-shape-datasets`. Mỗi bảng ghi rõ nguồn `group` (nhóm tự cài), `sklearn` (DBSCAN) hoặc `author` (nhãn tham khảo). Hình và bảng được ghi sau khi có kết quả.
+
+Để ghi **online**, cài thư viện bằng `pip install -r requirements.txt` và đăng nhập qua CLI. Trong PowerShell đã kích hoạt môi trường ảo, dùng tài khoản có quyền ghi tại entity bên dưới hoặc thay bằng entity của bạn. Mỗi lệnh thực nghiệm tạo một run mới.
+
+```powershell
+wandb login
+$env:WANDB_ENTITY = "fastthe51-c-nh-n"
+$env:WANDB_PROJECT = "classix-reproduction"
+$env:WANDB_MODE = "online"
+python -m src.experiment01
+python -m src.experiment02
+```
+
+Để ghi **offline**, đặt `$env:WANDB_MODE = "offline"` rồi chạy thực nghiệm. Giữ nguyên thư mục run và các tệp bảng đang chờ đồng bộ. Để tắt, dùng `$env:WANDB_MODE = "disabled"`. Trước khi đồng bộ, kiểm tra ID trên project và danh sách tệp. Chỉ chọn đúng một thư mục `offline-run-…` và giữ bản gốc sau khi tải. Ví dụ đồng bộ một run chưa có trên máy chủ bằng PowerShell.
+
+```powershell
+$env:WANDB_MODE = "online"
+$run = Read-Host "Đường dẫn thư mục offline-run đã kiểm tra"
+wandb sync --entity $env:WANDB_ENTITY --project $env:WANDB_PROJECT --skip-console --no-sync-tensorboard "$run"
+```
+
+**Trên Google Colab**, để ghi online, thêm một ô trước ô chuẩn bị dữ liệu trong phiên riêng. Dùng lời nhắc đăng nhập của W&B. Không lưu thông tin đăng nhập trong notebook hoặc kết quả chia sẻ. Chọn `offline` và bỏ dòng đăng nhập nếu chỉ muốn ghi tại máy ảo. Tải thư mục kết quả về trước khi kết thúc phiên.
+
+```python
+%pip install -q wandb==0.24.2
+import os
+import wandb
+
+os.environ["WANDB_ENTITY"] = "fastthe51-c-nh-n"
+os.environ["WANDB_PROJECT"] = "classix-reproduction"
+os.environ["WANDB_MODE"] = "online"
+wandb.login()
+```
+
+Chỉ chuyển quyền xem của project sang **Public** sau khi rà soát tệp và metadata. Giữ quyền ghi cho thành viên được phép. Các thư mục log W&B được Git bỏ qua.
+
+## Chạy thử CLASSIX
+
+Thuật toán chỉ cần NumPy và SciPy. Bộ kiểm thử đầy đủ cần thêm các thư viện thực nghiệm. Trong 52 kiểm thử có một bài đối chiếu vét cạn 480 cấu hình và một bài kiểm tra thể tích bằng tích phân số.
+
+```bash
+python -m unittest discover -s src/tests -v
+```
+
+Ví dụ sau dùng sáu điểm trong [bài tập tính tay](docs/02_classix_by_hand.md). Với riêng bộ điểm này, `mext = 0.7`. Để chọn bán kính thực R, ta truyền `radius = R / mext`.
+
+```python
+from src import CLASSIX
+
+X = [[0, 0], [0.4, 0], [0.6, 2], [0.6, -2], [1.2, 0], [5, 0]]
+for R in (1, 1.2):
+    model = CLASSIX(radius=R / 0.7, method="distance").fit(X)
+    print(R, model.group_labels_, model.labels_, model.n_clusters_)
+```
+
+Kết quả lần lượt có 5 và 4 nhóm ban đầu. Cả hai lần đều cho 4 cụm cuối. Đổi `method="density"` để thử ghép theo mật độ. Xem [cách đọc mã, hai cách tính bán kính và kiểm tra với bản tác giả](docs/03_classix_implementation.md).
 
 ## Thành viên và phân công
 

@@ -1,0 +1,3 @@
+# Giữ byte gốc để kiểm tra SHA-256 trên Windows và Linux.
+data/real/*.csv -text whitespace=cr-at-eol
+data/shape/*.txt -text whitespace=cr-at-eol
