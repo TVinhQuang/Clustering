@@ -2,7 +2,7 @@
 
 **Khi nào nên ghép các nhóm điểm theo khoảng cách, khi nào nên dựa vào mật độ?** Nhóm đã cài đặt CLASSIX bằng Python để so sánh hai cách ghép này trên dữ liệu thực và các cụm có hình dạng phức tạp.
 
-> **Đã tái hiện hai thực nghiệm trên 9 bộ dữ liệu.** Cả 108 giá trị của phần Bảng 2 và 5 đã chọn đều khớp khi làm tròn hai chữ số. Phân hoạch CLASSIX của nhóm trùng với mã tác giả ở 18/18 cấu hình. Thực nghiệm 03, 04 và báo cáo IEEE chưa triển khai.
+> **Đã hoàn thành cả 4 thực nghiệm trên 10 bộ dữ liệu.** Thực nghiệm 01–02 tái hiện 108/108 giá trị từ Bảng 2 và 5 khi làm tròn hai chữ số (18/18 cấu hình CLASSIX trùng phân hoạch tác giả). Thực nghiệm 03 (*ablation study* điểm khởi đầu ↔ trọng tâm trên 9 bộ) và Thực nghiệm 04 (đánh giá không giám sát trên Breast Cancer Wisconsin 569 × 30) đã triển khai kèm notebook và kết quả. Báo cáo IEEE hoàn chỉnh viết riêng.
 
 ## Bài báo nghiên cứu
 
@@ -59,16 +59,28 @@ DBSCAN đạt ARI cao nhất trên Compound và Pathbased, đồng thời để 
 
 ![So sánh phân hoạch trên Pathbased](results/02_shape_datasets/figures/Pathbased.png)
 
+## Kết quả 03 · Vai trò của điểm đại diện (Ablation study)
+
+Giữ nguyên các nhóm ban đầu $G_0, \dots, G_{\ell-1}$, bán kính $R$ và ngưỡng ghép `scale × R`, chỉ thay đại diện ghép từ điểm khởi đầu $x_{s(i)}$ sang trọng tâm nhóm $\mu_i$. Tại cấu hình cố định (`scale = 1,5`), biến thể `centroid` làm giảm ARI trên cả **9/9** bộ dữ liệu — mạnh nhất ở Flame (`0,8695 → 0,0000` do nối nhầm qua khe hở) và Spiral (`0,9710 → 0,7315` do đứt chuỗi cong). Ở `scale = 1,0`, `start` luôn có 0 cạnh ghép vì các điểm khởi đầu cách nhau $> R$, trong khi `centroid` đã tạo từ 2 đến 42 cạnh. Khi quét lại `scale ∈ [1,0; 2,0]`, `centroid` đạt đỉnh ARI cao hơn ở 5/9 bộ nhưng mất bất biến hình học và phải sắp lại trọng tâm theo PC1. Xem [phân tích Thực nghiệm 03](docs/06_experiment03.md).
+
+![Ảnh hưởng của điểm đại diện](results/03_ablation_representative/figures/ablation_ari_delta.png)
+
+## Kết quả 04 · Dữ liệu mới (Breast Cancer Wisconsin)
+
+Đánh giá mù nhãn trên 569 mẫu × 30 thuộc tính (2 lớp Benign/Malignant) bằng tiêu chí tối đa hóa Silhouette cân bằng ($k \ge 2$, cụm nhỏ nhất $\ge 5\%n$, độ phủ $\ge 80\%$, nới xuống $50\%$ khi cần). **CLASSIX Distance** đạt `ARI = 0,699079` (`ACC = 0,919156`), vượt **K-Means++ (`k=2`)** (`ARI = 0,653625`) và bỏ xa **DBSCAN** (`ARI = 0,264893`, độ phủ `53,6%`). Trong không gian 30 chiều, tỷ lệ giao thể tích $f$ tối đa chỉ `0,002981` nên `density_union` và `density_min_ball` cho kết quả trùng khớp (`ARI = 0,566254`). Trên chia tập 80/20 không rò rỉ nhãn, `CLASSIX.predict()` đạt `ARI = 0,6438` (Distance) và `0,6734` (Density) trên tập kiểm thử. Xem [phân tích Thực nghiệm 04](docs/07_experiment04.md).
+
+![Phân hoạch PCA 2D trên Breast Cancer](results/04_new_dataset/figures/BreastCancer_pca.png)
+
 ## Đọc kết quả đã lưu
 
-| Nội dung | Thực nghiệm 01 | Thực nghiệm 02 |
-|---|---|---|
-| Tham số, phiên bản và SHA-256 | [config.json](results/01_real_datasets/config.json) | [config.json](results/02_shape_datasets/config.json) |
-| Điểm, số cụm, nhiễu, độ phủ và thời gian | [15 dòng](results/01_real_datasets/scores.csv) | [30 dòng](results/02_shape_datasets/scores.csv) |
-| Sai lệch với số in và mã tham khảo | [36 ô](results/01_real_datasets/comparison.csv) | [72 ô](results/02_shape_datasets/comparison.csv) |
-| Nhóm, cạnh, truy vấn và thời gian từng bước | [diagnostics.csv](results/01_real_datasets/diagnostics.csv) | [diagnostics.csv](results/02_shape_datasets/diagnostics.csv) |
-| So sánh giữ nhiễu và gán lại | [outliers.csv](results/01_real_datasets/outliers.csv) | [outliers.csv](results/02_shape_datasets/outliers.csv) |
-| Phân hoạch, chỉ số, sai lệch | [5 hình PNG và PDF](results/01_real_datasets/figures/) | [8 hình PNG và PDF](results/02_shape_datasets/figures/) |
+| Nội dung | Thực nghiệm 01 | Thực nghiệm 02 | Thực nghiệm 03 | Thực nghiệm 04 |
+|---|---|---|---|---|
+| Tham số, phiên bản và SHA-256 | [config.json](results/01_real_datasets/config.json) | [config.json](results/02_shape_datasets/config.json) | [config.json](results/03_ablation_representative/config.json) | [config.json](results/04_new_dataset/config.json) |
+| Bảng điểm chính | [15 dòng](results/01_real_datasets/scores.csv) | [30 dòng](results/02_shape_datasets/scores.csv) | [18 dòng](results/03_ablation_representative/scores.csv) | [12 dòng](results/04_new_dataset/scores.csv) |
+| Đối chiếu / Quét lưới | [36 ô](results/01_real_datasets/comparison.csv) | [72 ô](results/02_shape_datasets/comparison.csv) | [9 bộ](results/03_ablation_representative/comparison.csv) · [198 dòng scale](results/03_ablation_representative/scale_sweep.csv) | [grid_search](results/04_new_dataset/grid_search.csv) · [80/20 split](results/04_new_dataset/generalization.csv) |
+| Chẩn đoán từng bước | [diagnostics.csv](results/01_real_datasets/diagnostics.csv) | [diagnostics.csv](results/02_shape_datasets/diagnostics.csv) | Tích hợp trong comparison | [diagnostics.csv](results/04_new_dataset/diagnostics.csv) |
+| So sánh giữ nhiễu và gán lại | [outliers.csv](results/01_real_datasets/outliers.csv) | [outliers.csv](results/02_shape_datasets/outliers.csv) | [outliers.csv](results/03_ablation_representative/outliers.csv) | [outliers.csv](results/04_new_dataset/outliers.csv) |
+| Biểu đồ PNG 360 dpi và PDF | [5 hình](results/01_real_datasets/figures/) | [8 hình](results/02_shape_datasets/figures/) | [3 hình](results/03_ablation_representative/figures/) | [3 hình](results/04_new_dataset/figures/) |
 
 ACC dùng ghép Hungarian. Cả sáu chỉ số chính gồm ACC, NMI, ARI, AMI, FMI và V-Measure đều chấm trên mọi mẫu, coi −1 là một nhãn dự đoán. Khi đếm cụm và tính ACC_strict, chỉ xét các cụm hợp lệ. Mẫu số của ACC_strict vẫn là toàn bộ tập. Độ phủ là tỷ lệ mẫu có nhãn khác −1. Bài báo chỉ in ARI, AMI, FMI và V-Measure cho các so sánh này.
 
@@ -115,19 +127,25 @@ Các lệnh bên dưới dùng `python` của môi trường ảo. Trên Windows
 |---|---|---|---|
 | 01 · Dữ liệu thực | [01_real_datasets.py](notebooks/01_real_datasets.py) | [Mở 01](https://colab.research.google.com/github/TVinhQuang/Clustering/blob/main/notebooks/01_real_datasets.ipynb) | [01.ipynb](notebooks/01_real_datasets.ipynb) |
 | 02 · Shape | [02_shape_datasets.py](notebooks/02_shape_datasets.py) | [Mở 02](https://colab.research.google.com/github/TVinhQuang/Clustering/blob/main/notebooks/02_shape_datasets.ipynb) | [02.ipynb](notebooks/02_shape_datasets.ipynb) |
+| 03 · Ablation điểm đại diện | [03_ablation_representative.py](notebooks/03_ablation_representative.py) | [Mở 03](https://colab.research.google.com/github/TVinhQuang/Clustering/blob/main/notebooks/03_ablation_representative.ipynb) | [03.ipynb](notebooks/03_ablation_representative.ipynb) |
+| 04 · Dữ liệu mới | [04_new_dataset.py](notebooks/04_new_dataset.py) | [Mở 04](https://colab.research.google.com/github/TVinhQuang/Clustering/blob/main/notebooks/04_new_dataset.ipynb) | [04.ipynb](notebooks/04_new_dataset.ipynb) |
 
 Trong Colab, chọn **Run all** với phiên Python mới cho từng notebook. Có thể tải tệp lên thủ công. Mỗi bản xuất kèm mã nhóm, dữ liệu và nhãn tham khảo. Nếu chạy trong repo, notebook ưu tiên tệp có sẵn. Nhóm đã kiểm tra bằng hai kernel Jupyter mới tại máy, mỗi thư mục ban đầu chỉ chứa một notebook. Chưa kiểm tra trực tiếp trên dịch vụ Colab.
 
 ```bash
 python -m src.experiment01
 python -m src.experiment02
+python -m src.experiment03
+python -m src.experiment04
 ```
 
-Mỗi lần chạy ghi lại bốn bảng CSV, một tệp cấu hình JSON và các hình trong thư mục tương ứng dưới `results/`. Thời gian đo thay đổi giữa các lần chạy. Có thể mở từng notebook marimo thay cho chạy lệnh thực nghiệm. Đặt `CLASSIX_OUTPUT` cho từng notebook nếu muốn lưu ở thư mục khác.
+Mỗi lần chạy ghi lại các bảng CSV, một tệp cấu hình JSON và các hình trong thư mục tương ứng dưới `results/`. Thời gian đo thay đổi giữa các lần chạy. Có thể mở từng notebook marimo thay cho chạy lệnh thực nghiệm. Đặt `CLASSIX_OUTPUT` cho từng notebook nếu muốn lưu ở thư mục khác.
 
 ```bash
 python -m marimo run notebooks/01_real_datasets.py
 python -m marimo run notebooks/02_shape_datasets.py
+python -m marimo run notebooks/03_ablation_representative.py
+python -m marimo run notebooks/04_new_dataset.py
 ```
 
 **Đối chiếu độc lập.** Mặc định notebook tính lại các chỉ số từ nhãn [01](data/reference01.json) và [02](data/reference02.json). Nếu muốn tạo lại nhãn, đặt [mã tác giả](https://github.com/nla-group/classix) 1.5.3 trong `classix-master/` với thư mục `classix/` và `exps/` ngay bên trong. Dùng bản Python không Cython. Chạy lần lượt hai lệnh đầu rồi chạy lại thực nghiệm. Lệnh cuối sinh cả hai notebook độc lập sau khi thay đổi mã, nhãn hoặc dữ liệu.
@@ -147,7 +165,7 @@ python notebooks/build_colab.py
 | 01 bản gốc | [ffk675ye](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ffk675ye) | 270 số đo khớp với bản lưu gốc đã lọc thông tin máy |
 | **01 cập nhật** | [ec0nlhas](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ec0nlhas) | 567 số đo, 4 bảng và 5 hình |
 | **02 Shape** | [ufqwardh](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ufqwardh) | 1.134 số đo, 4 bảng và 8 hình |
-| 03 và 04 | — | Chưa triển khai |
+| 03 và 04 | — | Đã triển khai mã, kết quả cục bộ và hỗ trợ tracking W&B (mặc định tắt) |
 
 Nhóm đã tải lại 8 bảng của hai run mới, so từng bảng với CSV, kiểm tra số đo, cấu hình và đối chiếu 13 hình với tệp PNG trong repo. Bản 01 gốc giữ số đo của lần chạy trước nên thời gian có thể khác bản cập nhật.
 
@@ -197,7 +215,7 @@ Các run trong project được công khai để giảng viên xem. Trước khi
 
 ## Chạy thử CLASSIX
 
-Thuật toán chỉ cần NumPy và SciPy. Bộ kiểm thử đầy đủ cần thêm các thư viện thực nghiệm. Trong 52 kiểm thử có một bài đối chiếu vét cạn 480 cấu hình và một bài kiểm tra thể tích bằng tích phân số.
+Thuật toán chỉ cần NumPy và SciPy. Bộ kiểm thử đầy đủ cần thêm các thư viện thực nghiệm. Trong 60 kiểm thử có một bài đối chiếu vét cạn 480 cấu hình và một bài kiểm tra thể tích bằng tích phân số.
 
 ```bash
 python -m unittest discover -s src/tests -v
@@ -218,4 +236,8 @@ Kết quả lần lượt có 5 và 4 nhóm ban đầu. Cả hai lần đều ch
 
 ## Thành viên và phân công
 
-Nhóm sẽ bổ sung họ tên, MSSV và phần việc của từng thành viên sau khi thống nhất phân công.
+| Thành viên | Phần việc phụ trách |
+|---|---|
+| **Huy** | Thực nghiệm 03 (*ablation study* vai trò điểm đại diện) và Thực nghiệm 04 (đánh giá không giám sát trên Breast Cancer Wisconsin) |
+
+Nhóm sẽ bổ sung đầy đủ họ tên, MSSV và phân công các phần còn lại của các thành viên khác sau khi tổng hợp.

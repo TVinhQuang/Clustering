@@ -10,6 +10,23 @@ import pandas as pd
 def scalar_values(result) -> dict:
     """Trả chỉ số dạng số theo dữ liệu, phương pháp và nguồn để đối chiếu CSV."""
     values = {}
+    exp = result.config.get("experiment", "")
+    if exp.startswith("experiment-03"):
+        for row in result.scores.to_dict("records"):
+            prefix = f"{row.pop('dataset')}/{row.pop('representative')}"
+            values.update({f"{prefix}/{k}": v for k, v in row.items() if isinstance(v, (int, float)) and pd.notna(v)})
+        for row in result.comparison.to_dict("records"):
+            prefix = f"{row.pop('dataset')}/ablation"
+            values.update({f"{prefix}/{k}": v for k, v in row.items() if isinstance(v, (int, float)) and pd.notna(v)})
+        return values
+    if exp.startswith("experiment-04"):
+        for row in result.scores.to_dict("records"):
+            prefix = f"{row.pop('method')}/{row.pop('selection')}"
+            values.update({f"{prefix}/{k}": v for k, v in row.items() if isinstance(v, (int, float)) and pd.notna(v)})
+        for row in result.generalization.to_dict("records"):
+            prefix = f"generalization/{row.pop('method')}_{row.pop('split')}"
+            values.update({f"{prefix}/{k}": v for k, v in row.items() if isinstance(v, (int, float)) and pd.notna(v)})
+        return values
     for row in result.scores.to_dict("records"):
         prefix = f"{row.pop('dataset')}/{row.pop('method')}_{row.pop('source')}"
         values.update({f"{prefix}/{k}": v for k, v in row.items() if pd.notna(v)})
@@ -58,14 +75,19 @@ def log_results(result, mode=None, directory=None):
         dir=str(folder), settings=settings,
     ) as run:
         values = scalar_values(result)
-        for key in ("scores", "comparison", "diagnostics", "outliers"):
+        table_keys = [
+            key for key in ("scores", "comparison", "diagnostics", "outliers",
+                            "scale_sweep", "grid_search", "generalization")
+            if hasattr(result, key) and isinstance(getattr(result, key), pd.DataFrame)
+        ]
+        for key in table_keys:
             table = getattr(result, key)
             clean = table.astype(object).where(table.notna(), None)
             values[f"tables/{key}"] = wandb.Table(columns=list(clean.columns),
                                                   data=clean.values.tolist())
-        for stem in [*result.predictions, "metrics", "relative_error"]:
-            path = folder / "figures" / f"{stem}.png"
-            if path.is_file():
-                values[f"figures/{stem}"] = wandb.Image(str(path), caption=stem)
+        fig_dir = folder / "figures"
+        if fig_dir.is_dir():
+            for path in sorted(fig_dir.glob("*.png")):
+                values[f"figures/{path.stem}"] = wandb.Image(str(path), caption=path.stem)
         run.log(values)
         return run.id

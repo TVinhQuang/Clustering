@@ -1,0 +1,108 @@
+{
+  "experiment": "experiment-04-new-dataset",
+  "dataset": "BreastCancer",
+  "samples": 569,
+  "features": 30,
+  "classes": {
+    "0": "benign (357)",
+    "1": "malignant (212)"
+  },
+  "seed": 2026,
+  "preprocessing": "Z-score, ddof=0, original row order, no label leakage",
+  "unsupervised_selection": "maximize Silhouette subject to clusters >= 2, min_cluster_size >= ceil(0.05*n), coverage >= 0.8 (with explicit relaxed fallback if empty)",
+  "sha256": {
+    "BreastCancer": "62dce411778129f3cd79e514e076cf8baac37c12249b61b6907134c9b1b8b5b6"
+  },
+  "python": "3.12.10",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.7.2",
+    "matplotlib": "3.11.2"
+  },
+  "grids": {
+    "dbscan": {
+      "eps": [
+        1.5,
+        1.75,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        3.0,
+        3.25,
+        3.5,
+        3.75,
+        4.0,
+        4.25,
+        4.5,
+        4.75,
+        5.0,
+        5.25,
+        5.5
+      ],
+      "min_samples": [
+        5,
+        10,
+        15
+      ]
+    },
+    "distance": {
+      "radius": [
+        0.2,
+        0.225,
+        0.25,
+        0.275,
+        0.3,
+        0.325,
+        0.35,
+        0.375,
+        0.4,
+        0.425,
+        0.45,
+        0.475,
+        0.5,
+        0.525,
+        0.55,
+        0.575,
+        0.6
+      ],
+      "min_pts": [
+        5,
+        10,
+        15
+      ]
+    },
+    "density": {
+      "radius": [
+        0.3,
+        0.325,
+        0.35,
+        0.375,
+        0.4,
+        0.425,
+        0.45,
+        0.475,
+        0.5,
+        0.525,
+        0.55,
+        0.575,
+        0.6,
+        0.625,
+        0.65,
+        0.675,
+        0.7,
+        0.725,
+        0.75,
+        0.775,
+        0.8
+      ],
+      "min_pts": [
+        5,
+        10,
+        15
+      ]
+    }
+  }
+}

@@ -9,7 +9,12 @@ from tempfile import TemporaryDirectory
 import nbformat
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPERIMENTS = {"01_real_datasets": 2, "02_shape_datasets": 5}
+EXPERIMENTS = {
+    "01_real_datasets": 2,
+    "02_shape_datasets": 5,
+    "03_ablation_representative": None,
+    "04_new_dataset": None,
+}
 FILES = [
     "src/__init__.py", "src/classix.py", "src/preprocessing.py", "src/aggregation.py",
     "src/merging.py", "src/outliers.py", "src/data.py", "src/metrics.py",
@@ -20,13 +25,21 @@ FILES = [
 
 def inputs(name):
     number = name[:2]
-    files = FILES + [f"src/experiment{number}.py", f"data/reference{number}.json",
-                     f"data/table{EXPERIMENTS[name]}.csv"]
+    files = FILES + [f"src/experiment{number}.py"]
     if number == "01":
-        return files + [f"data/real/{d}.csv" for d in ("Iris", "Wine", "Seeds")]
-    datasets = ("Aggregation", "Compound", "Flame", "Jain", "Pathbased", "Spiral")
-    return files + ["src/config02.py", "src/reference02.py", "src/shape.py",
-                    *(f"data/shape/{d}.txt" for d in datasets)]
+        return files + [f"data/reference01.json", f"data/table{EXPERIMENTS[name]}.csv",
+                        *(f"data/real/{d}.csv" for d in ("Iris", "Wine", "Seeds"))]
+    if number == "02":
+        datasets = ("Aggregation", "Compound", "Flame", "Jain", "Pathbased", "Spiral")
+        return files + ["src/config02.py", "src/reference02.py", "src/shape.py",
+                        "data/reference02.json", f"data/table{EXPERIMENTS[name]}.csv",
+                        *(f"data/shape/{d}.txt" for d in datasets)]
+    if number == "03":
+        shape_datasets = ("Aggregation", "Compound", "Flame", "Jain", "Pathbased", "Spiral")
+        return files + ["src/config02.py", "src/config03.py", "src/shape.py",
+                        *(f"data/real/{d}.csv" for d in ("Iris", "Wine", "Seeds")),
+                        *(f"data/shape/{d}.txt" for d in shape_datasets)]
+    return files + ["src/config04.py", "data/real/BreastCancer.csv"]
 
 
 INTRO = """### Chạy độc lập trên Google Colab

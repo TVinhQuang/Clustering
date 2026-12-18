@@ -22,13 +22,16 @@ class CLASSIX:
     density_rule='union' theo công thức (4), 'min_ball' theo ngưỡng
     mật độ của quả cầu thưa hơn để đối chiếu với phiên bản 1.5.3.
     method nhận 'distance' hoặc 'density'. scale thuộc [1, 2] và chỉ
-    điều chỉnh ngưỡng ghép theo khoảng cách. Các cụm nhỏ hơn min_pts
+    điều chỉnh ngưỡng ghép theo khoảng cách. representative chọn 'start'
+    (mặc định theo bài báo) hoặc 'centroid' (trọng tâm nhóm, cho thí nghiệm
+    ablation khi method='distance'). Các cụm nhỏ hơn min_pts
     được gán -1 ('noise') hoặc chuyển nhóm sang cụm lớn ('reassign').
     """
 
     def __init__(self, radius=0.5, *, method="distance", scale=1.5,
                  min_pts=1, outliers="noise", extent="projection",
-                 pc1_sign="largest_loading", density_rule="union"):
+                 pc1_sign="largest_loading", density_rule="union",
+                 representative="start"):
         self.radius = radius
         self.method = method
         self.scale = scale
@@ -37,6 +40,7 @@ class CLASSIX:
         self.extent = extent
         self.pc1_sign = pc1_sign
         self.density_rule = density_rule
+        self.representative = representative
 
     def fit(self, X):
         """Học từ ma trận X gồm n mẫu, d đặc trưng và trả về chính mô hình.
@@ -63,7 +67,9 @@ class CLASSIX:
         aggregated = perf_counter()
         trace = MergeTrace()
         merged = merge_groups(data, groups.starts, R, self.method, self.scale, trace,
-                              density_rule=self.density_rule)
+                              density_rule=self.density_rule,
+                              representative=self.representative,
+                              group_labels=groups.labels)
         linked = perf_counter()
         transfers = []
         final = handle_outliers(starts, sizes, merged, self.min_pts, self.outliers, transfers)
