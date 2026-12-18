@@ -165,7 +165,8 @@ python notebooks/build_colab.py
 | 01 bản gốc | [ffk675ye](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ffk675ye) | 270 số đo khớp với bản lưu gốc đã lọc thông tin máy |
 | **01 cập nhật** | [ec0nlhas](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ec0nlhas) | 567 số đo, 4 bảng và 5 hình |
 | **02 Shape** | [ufqwardh](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ufqwardh) | 1.134 số đo, 4 bảng và 8 hình |
-| 03 và 04 | — | Đã triển khai mã, kết quả cục bộ và hỗ trợ tracking W&B (mặc định tắt) |
+| **03 Ablation** | [4uus5kt3](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/4uus5kt3) | 549 số đo, 4 bảng và 3 hình |
+| **04 Breast Cancer** | [tdpth9rx](https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/ID_CỦA_04) | 240 số đo, 5 bảng và 3 hình |
 
 Nhóm đã tải lại 8 bảng của hai run mới, so từng bảng với CSV, kiểm tra số đo, cấu hình và đối chiếu 13 hình với tệp PNG trong repo. Bản 01 gốc giữ số đo của lần chạy trước nên thời gian có thể khác bản cập nhật.
 
