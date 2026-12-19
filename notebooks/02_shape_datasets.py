@@ -13,7 +13,7 @@ def _():
 @app.cell
 def _(mo):
     mo.md(r"""
-    # 01 · Tái hiện một phần Bảng 5 của CLASSIX
+    # 02 · Tái hiện một phần Bảng 5 của CLASSIX
 
     **Câu hỏi.** Với cùng dữ liệu và tham số đã công bố, hai cách ghép nhóm
     cho kết quả nào so với DBSCAN? Bản cài đặt của nhóm có chia cụm giống
