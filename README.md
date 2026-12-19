@@ -162,7 +162,7 @@ Clustering/
 
 ## Truy cập dự án
 
-Hai lệnh sau tải bản đã công bố trên GitHub. Các bổ sung 03–04 hiện có trong thư mục làm việc của nhóm.
+Hai lệnh sau tải bản đã công bố trên GitHub.
 
 ```bash
 git clone https://github.com/TVinhQuang/Clustering.git
