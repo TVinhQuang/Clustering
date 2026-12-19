@@ -1,9 +1,9 @@
 \appendices
-\section{Đối chiếu các giá trị công bố}\label{app:repro}
+\VNsection{Đối chiếu các giá trị công bố}\label{app:repro}
 Bảng~\ref{tab:full} trình bày ba giá trị cho mỗi chỉ số. Cột gốc là số in trong Bảng 2 và Bảng 5 của Chen và Güttel \cite{chen_classix}. Cột nhóm dùng năm chữ số thập phân. Sai lệch $e$ tính theo \eqref{eq:err} từ giá trị chưa làm tròn, đơn vị phần trăm. Các hàng DBSCAN dùng scikit-learn. Hai hàng CLASSIX trên mỗi bộ dùng mã của nhóm.
 
 \begin{table}[!h]
-\caption{Đối chiếu 108 giá trị trên chín bộ dữ liệu. Ba bộ đầu thuộc TN01, sáu bộ sau thuộc TN02.}
+\VNtablecaption{Đối chiếu 108 giá trị trên chín bộ dữ liệu. Ba bộ đầu thuộc TN01, sáu bộ sau thuộc TN02.}
 \label{tab:full}
 \centering\small
 \setlength{\tabcolsep}{2.5pt}
@@ -21,11 +21,11 @@ Dữ liệu & Phương pháp & Gốc & Nhóm & $e$ & Gốc & Nhóm & $e$ & Gốc
 \textbf{Kiểm tra TN01 và TN02.} Mỗi bộ đóng góp 12 giá trị cho Bảng~\ref{tab:full}. Để kiểm tra tác động của nhiễu, dùng thêm \texttt{outliers.csv} trong thư mục từng thí nghiệm để so số mẫu được gán cụm và điểm số của từng cách xử lý. Không thể suy ra số mẫu nhiễu chỉ từ ARI.
 
 \clearpage
-\section{Mười lần chia phân tầng trên WDBC}\label{app:seeds}
+\VNsection{Mười lần chia phân tầng trên WDBC}\label{app:seeds}
 Bảng~\ref{tab:seeds} ghi hệ số bán kính $r$, ngưỡng $m_0$, số cấu hình hợp lệ $u$ trên tập huấn luyện, cỡ hai cụm và ARI trên tập kiểm tra. Mỗi lần chia có 455 mẫu để học và 114 mẫu để đánh giá, gồm 72 mẫu B và 42 mẫu M. Hai cỡ cụm được xếp tăng dần, không biểu thị lớp B hoặc M.
 
 \begin{table}[!h]
-\caption{Tham số chọn trên tập huấn luyện và phân hoạch dự đoán cho từng hạt giống.}
+\VNtablecaption{Tham số chọn trên tập huấn luyện và phân hoạch dự đoán cho từng hạt giống.}
 \label{tab:seeds}
 \centering\small
 \begin{tabular*}{.95\textwidth}{@{\extracolsep{\fill}}r*{2}{rrrrr}@{}}
@@ -41,11 +41,11 @@ Hạt giống & $r$ & $m_0$ & $u$ & Cỡ cụm & ARI & $r$ & $m_0$ & $u$ & Cỡ 
 
 \textbf{Cách đọc.} So sánh hai cột ARI trên cùng hàng giữ cố định tập kiểm tra. Ở lần chia 2034, dù hai nhánh cùng chọn $m_0=5$, cụm nhỏ của Distance có 27 mẫu, còn cụm nhỏ của Density chỉ có 4 mẫu.
 
-\section{Nguồn số liệu và cách đối chiếu}\label{app:trace}
+\VNsection{Nguồn số liệu và cách đối chiếu}\label{app:trace}
 Bảng~\ref{tab:trace} nối các kết quả trong báo cáo với tệp dữ liệu và nhật ký thực nghiệm trên Weights \& Biases. Nhấn vào mã ở cột cuối để xem lần chạy tương ứng. Tên tệp tính từ thư mục con của từng thí nghiệm trong \texttt{results/}, lần lượt là \texttt{01\_real\_datasets}, \texttt{02\_shape\_datasets}, \texttt{03\_ablation\_study} và \texttt{04\_new\_dataset}.
 
 \begin{table}[!h]
-\caption{Tệp đối chiếu và nhật ký cho từng câu hỏi thực nghiệm.}
+\VNtablecaption{Tệp đối chiếu và nhật ký cho từng câu hỏi thực nghiệm.}
 \label{tab:trace}
 \centering\small
 \renewcommand{\arraystretch}{1.12}

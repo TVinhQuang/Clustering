@@ -15,18 +15,22 @@ Bản PDF dùng lớp `IEEEtran` ở chế độ hội nghị, khổ A4. Trang 1
 
 ## Biên dịch
 
-Giữ thư mục này trong dự án để LaTeX tìm được [hai hình của Phần A](../paper_analysis_ieee/figures/) và [hình mười lần chia](../../results/04_new_dataset/stability/figures/stability.pdf). Ba hình còn lại nằm trong [figures/](figures/). Các tệp hàng bảng và hình đều có sẵn. Có thể biên dịch ngay mà không cần chạy lại thực nghiệm, cài Python hoặc đăng nhập W&B.
+Giữ thư mục này trong dự án để LaTeX tìm được [hai hình của Phần A](../paper_analysis_ieee/figures/) và [hình mười lần chia](../../results/04_new_dataset/stability/figures/stability.pdf). Ba hình còn lại nằm trong [figures/](figures/). Các tệp hàng bảng và hình đều có sẵn. Không cần chạy lại thực nghiệm hay đăng nhập W&B.
 
 Bản đã kiểm tra dùng Tectonic 0.17.0, Times New Roman, Arial và Consolas. Nếu thiếu phông, tệp chính chuyển sang nhóm phông Liberation tương ứng. Việc thay phông có thể làm thay đổi ngắt trang. Tectonic có thể cần tải gói TeX ở lần biên dịch đầu.
 
-Từ thư mục gốc của dự án, chạy trong PowerShell với `tectonic` đã có trên PATH.
+Từ thư mục gốc của dự án, chạy trong PowerShell với `tectonic` đã có trên PATH. Chỉ bước hoàn thiện PDF cần Python và [pypdf](https://pypi.org/project/pypdf/). Nếu môi trường chưa có gói này, chạy `python -m pip install pypdf==6.21.4`.
 
 ```powershell
 $build = New-Item -ItemType Directory -Force -Path .tmp/report-build
 tectonic --outdir $build.FullName docs/report/Report.tex
+if ($LASTEXITCODE -ne 0) { throw "Biên dịch LaTeX không thành công." }
+python docs/report/finish_pdf.py .tmp/report-build/Report.pdf .tmp/report-build/Report-ready.pdf
 ```
 
-Mở `.tmp/report-build/Report.pdf` để kiểm tra bố cục trước khi thay bản ở thư mục gốc. Tectonic tự chạy BibTeX và giải quyết tham chiếu qua nhiều lượt.
+Tectonic tự chạy BibTeX và giải quyết tham chiếu qua nhiều lượt. [finish_pdf.py](finish_pdf.py) bổ sung ánh xạ Unicode cho các ký hiệu toán CMEX10 dùng trong báo cáo để sao chép đúng dấu tổng, tích phân, căn và ngoặc lớn. Chương trình cũng loại bỏ khai báo Helvetica không dùng trong các hình. Mở `.tmp/report-build/Report-ready.pdf` để kiểm tra bố cục trước khi thay `Report.pdf` ở thư mục gốc.
+
+Khi thêm mục hoặc phụ lục, dùng `\VNsection{...}`. Dùng `\VNtablecaption{...}` cho tên bảng và `\caption{...}` cho chú thích hình. Viết tiêu đề ở dạng thông thường, đặt ký hiệu toán trong `$...$`. Các lệnh trong [Report.tex](Report.tex) tự chuyển tiêu đề mục và tên bảng sang chữ hoa có dấu, giữ nguyên biến toán học và tham chiếu phương trình.
 
 ## Tái tạo bảng và hình khi có thay đổi số liệu
 

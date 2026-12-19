@@ -1,4 +1,4 @@
-\section{Thiết kế và tiêu chí đánh giá}\label{sec:design}
+\VNsection{Thiết kế và tiêu chí đánh giá}\label{sec:design}
 
 \subsection{Phạm vi và nguồn đối chiếu}
 
@@ -9,7 +9,7 @@ Nhóm tự viết các bước sắp xếp, gom, ghép, gán lại, dự đoán 
 Bảng~\ref{tab:params} ghi các tham số cố định trước khi tái hiện. Ba bộ đầu đều có ba lớp, lần lượt có 4, 13 và 7 đặc trưng. Sáu bộ còn lại có hai đặc trưng. Giữ thứ tự mẫu, bỏ nhãn và cột định danh trước khi học, kiểm tra nội dung bằng SHA-256. Các tham số do tác giả chọn có thể đã hưởng lợi từ nhãn trên chính các bộ này. Vì thế, đạt lại điểm số đã công bố chưa cho biết cách chọn bán kính trên một bộ chưa biết nhãn.
 
 \begin{table}[!t]
-\caption{Cấu hình tái hiện. Hai số trong mỗi ô lần lượt là bán kính và ngưỡng số mẫu. Với CLASSIX, bán kính ghi ở đây là hệ số tương đối $r$.}
+\VNtablecaption{Cấu hình tái hiện. Hai số trong mỗi ô lần lượt là bán kính và ngưỡng số mẫu. Với CLASSIX, bán kính ghi ở đây là hệ số tương đối $r$.}
 \label{tab:params}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -54,14 +54,14 @@ e(v,v_0)=100\,\frac{|v-v_0|}{|v_0|}.
 \end{equation}
 Khi $v_0=0$, chỉ báo sai lệch tuyệt đối. Phép kiểm thứ nhất so với số in có hai chữ số thập phân. Phép kiểm thứ hai tính ARI giữa nhãn của nhóm và nhãn tham khảo trên đúng thứ tự hàng. Hoán vị tên cụm giữ nguyên ARI, trong khi chỉ so số cụm có thể bỏ sót các thay đổi thành viên.
 
-\section{Tái hiện trên chín bộ dữ liệu}\label{sec:repro}
+\VNsection{Tái hiện trên chín bộ dữ liệu}\label{sec:repro}
 
 \subsection{TN01. Dữ liệu thực}
 
 Mỗi cột của Iris, Wine và Seeds được trừ trung bình và chia cho độ lệch chuẩn tổng thể. Cả ba phương pháp nhận cùng ma trận. CLASSIX dùng hướng PC1 theo mẫu đầu, hệ số ghép Distance $\lambda=1{,}5$ và gán lại các nhóm thuộc cụm nhỏ. Density dùng luật \texttt{union} trong \eqref{cx:14}. Bảng~\ref{tab:repro} cho thấy Density đạt ARI cao nhất trên cả ba bộ. Khoảng cách so với Distance trên Seeds chỉ là 0,0107, nhỏ hơn nhiều so với 0,3305 trên Wine.
 
 \begin{table}[!t]
-\caption{ARI của ba phương pháp. Mỗi ô ghi số in trong bài báo ở trên và kết quả tính lại ở dưới. In đậm điểm tính lại cao nhất trong hàng, kể cả đồng hạng.}
+\VNtablecaption{ARI của ba phương pháp. Mỗi ô ghi số in trong bài báo ở trên và kết quả tính lại ở dưới. In đậm điểm tính lại cao nhất trong hàng, kể cả đồng hạng.}
 \label{tab:repro}
 \centering\small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -100,7 +100,7 @@ Trên cả sáu bộ, nhóm giữ quy ước dấu PC1 và cách gán lại như
 Bảng~\ref{tab:err} tóm tắt sai lệch lớn nhất của từng chỉ số. Phụ lục~\ref{app:repro} cho đủ 108 phép đối chiếu. Với Wine, DBSCAN cho ARI 0,435853 so với 0,44, tương đương 0,9425\%. Với Pathbased, Distance cho AMI 0,695024 so với 0,70, tương đương 0,7108\%. Sai lệch tuyệt đối lớn nhất của toàn bộ hai bảng là 0,004976, vẫn dưới nửa đơn vị ở chữ số thập phân thứ hai.
 
 \begin{table}[!t]
-\caption{Sai lệch tương đối lớn nhất theo \eqref{eq:err}, đơn vị \%. Mỗi cột có 9 phép so ở TN01 và 18 phép so ở TN02.}
+\VNtablecaption{Sai lệch tương đối lớn nhất theo \eqref{eq:err}, đơn vị \%. Mỗi cột có 9 phép so ở TN01 và 18 phép so ở TN02.}
 \label{tab:err}
 \centering\small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -115,7 +115,7 @@ TN02 & 0,5895 & 0,7108 & 0,4876 & 0,5594\\
 
 Khi làm tròn như bản in, cả 36 ô TN01 và 72 ô TN02 đều khớp. Trong đó 72 ô thuộc CLASSIX và 36 ô thuộc DBSCAN. Với sáu phân hoạch CLASSIX ở TN01 và mười hai ở TN02, ARI giữa hai bản cài đặt đều bằng 1. Chênh lệch chỉ số ngoại tại giữa hai bản không quá $2{,}3\times10^{-16}$. Những quan sát này phù hợp với sai lệch do làm tròn ở bảng in, trong phạm vi các cấu hình đã chọn. Chúng không bảo đảm hai chương trình cho kết quả giống nhau với mọi thứ tự hàng hay mọi dữ liệu mới.
 
-\section{TN03. Vai trò của điểm đại diện}\label{sec:ablation}
+\VNsection{TN03. Vai trò của điểm đại diện}\label{sec:ablation}
 
 \subsection{Chỉ thay đại diện ở bước ghép}
 
@@ -130,7 +130,7 @@ Bất đẳng thức cuối xuất phát từ tính lồi của quả cầu gom.
 Nhóm gom một lần trên mỗi bộ, giữ nguyên $R$, $\lambda$, $m_0$ và chỉ thay $z_a,z_b$ bằng $\mu_a,\mu_b$ khi xét cạnh trong \eqref{cx:9}. Cả hai nhánh vẫn dùng điểm mở để gán lại. Tổng cộng mỗi nhánh xét 83.020 cặp đại diện, gồm cả những cạnh tạo chu trình. Nhánh điểm mở khớp CLASSIX Distance ở cả chín bộ. Khi tối ưu cho trọng tâm, nhóm sắp lại theo $\beta_a$ và ánh xạ về mã nhóm cũ. Thứ tự ấy đảo ở 5 đến 54 cặp nhóm liên tiếp tùy bộ. Cả 198 cấu hình của phép quét đều khớp kết quả duyệt mọi cặp.
 
 \begin{table}[!t]
-\caption{Thay điểm mở bằng trọng tâm tại $\lambda=1{,}5$. Hai cột cuối ghi ARI. Cột cạnh ghi số thêm và số mất. Cột cụm ghi số cụm cuối trước và sau thay đổi.}
+\VNtablecaption{Thay điểm mở bằng trọng tâm tại $\lambda=1{,}5$. Hai cột cuối ghi ARI. Cột cạnh ghi số thêm và số mất. Cột cụm ghi số cụm cuối trước và sau thay đổi.}
 \label{tab:ablate}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}

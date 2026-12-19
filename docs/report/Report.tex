@@ -11,10 +11,23 @@ pdfauthor={Phạm Đặng Thiên Quốc, Phạm Nguyễn Trường Huy, Trần V
 pdfsubject={Phân cụm và ứng dụng},pdflang={vi-VN},bookmarksnumbered=true}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
-\renewcommand{\refname}{Tài liệu tham khảo}
+% Small caps của Times New Roman thiếu một số nguyên âm tiếng Việt.
+% Dùng chữ hoa Unicode ở cỡ nhỏ, giữ nguyên dấu trang và ký hiệu toán.
+\ExplSyntaxOn
+\NewDocumentCommand{\VNuppercase}{m}{
+  \group_begin:
+  \tl_put_right:Nn \l_text_case_exclude_arg_tl { \eqref }
+  \text_uppercase:n {#1}
+  \group_end:
+}
+\ExplSyntaxOff
+\newcommand{\VNheading}[1]{\texorpdfstring{{\normalfont\small\VNuppercase{#1}}}{#1}}
+\newcommand{\VNsection}[1]{\section{\VNheading{#1}}}
+\newcommand{\VNtablecaption}[1]{\caption[#1]{{\normalfont\scriptsize\VNuppercase{#1}}}}
+\renewcommand{\refname}{\VNheading{Tài liệu tham khảo}}
 \renewcommand{\abstractname}{Tóm tắt}
 \renewcommand{\IEEEkeywordsname}{Từ khóa}
-\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\appendixname}{\VNheading{Phụ lục}}
 \newcommand{\runid}[1]{\href{https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/#1}{\texttt{#1}}}
 \newcommand{\st}{\ensuremath{\mathrm{ACC}_{\text{chặt}}}}
 \newcommand{\ar}{\ensuremath{\rightarrow}}

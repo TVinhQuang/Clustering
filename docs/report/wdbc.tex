@@ -1,4 +1,4 @@
-\section{TN04. Chọn tham số trên dữ liệu mới}\label{sec:new}
+\VNsection{TN04. Chọn tham số trên dữ liệu mới}\label{sec:new}
 
 \subsection{Dữ liệu Wisconsin và câu hỏi đánh giá}
 
@@ -36,7 +36,7 @@ Trần số cụm hạn chế phân mảnh. Điều kiện này không ấn đ�
 \end{figure*}
 
 \begin{table}[!t]
-\caption{Kết quả chính trên WDBC. Mỗi cột phương pháp ứng với một cấu hình đã chọn trước khi dùng nhãn thật. Cỡ cụm không tính mẫu nhiễu.}
+\VNtablecaption{Kết quả chính trên WDBC. Mỗi cột phương pháp ứng với một cấu hình đã chọn trước khi dùng nhãn thật. Cỡ cụm không tính mẫu nhiễu.}
 \label{tab:wdbc}
 \centering\small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
@@ -83,7 +83,7 @@ Sau khi nhận thấy cụm rất nhỏ trong cả ba kết quả chính, nhóm 
 \end{equation}
 
 \begin{table}[!t]
-\caption{ARI theo điều kiện hậu nghiệm \eqref{eq:tau}. Dấu gạch chỉ trường hợp không có cấu hình hợp lệ.}
+\VNtablecaption{ARI theo điều kiện hậu nghiệm \eqref{eq:tau}. Dấu gạch chỉ trường hợp không có cấu hình hợp lệ.}
 \label{tab:tau}
 \centering\small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -108,7 +108,7 @@ Giao thức thứ hai tối đa hóa $S$ với ít nhất hai cụm, độ phủ
 Ba ngưỡng số mẫu là 5, 10 và 15. Với mỗi ngưỡng, DBSCAN thử $\varepsilon$ từ 1,5 đến 5,5 bước 0,25. Distance giữ $\lambda=1{,}5$ và thử $r$ từ 0,20 đến 0,60 bước 0,025. Mỗi luật Density dùng $r$ từ 0,30 đến 0,80 với cùng bước. Như vậy có 51 cấu hình DBSCAN, 51 Distance và 63 cho mỗi luật Density. Hai đối chứng bổ sung gồm trọng tâm ở cấu hình đã chọn của Distance và K-Means++ với $k=2$, mười khởi tạo và hạt giống 2026. K-Means biết trước số lớp nên có thêm thông tin.
 
 \begin{table}[!t]
-\caption{Đối chiếu bổ sung trên 569 mẫu. Hai hàng cuối không tham gia quá trình chọn trên lưới 228.}
+\VNtablecaption{Đối chiếu bổ sung trên 569 mẫu. Hai hàng cuối không tham gia quá trình chọn trên lưới 228.}
 \label{tab:team}
 \centering\footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -130,7 +130,7 @@ Bảng~\ref{tab:team} cho thấy Distance đạt ARI 0,6991. Nếu bỏ ràng bu
 
 Hai luật Density chọn $r=0{,}45$, $m_0=5$ và cho cùng nhãn. Trong 220 cặp tâm có thể tích giao dương và có mẫu chung, $f$ trung bình chỉ 0,000426 và lớn nhất 0,002981. Một mẫu chung thường đủ để vượt cả hai ngưỡng. Trái lại, trên Flame, Hình~\ref{cx:flame} cho thấy một mẫu có thể phân biệt hai luật. Kết quả trên một bộ 30 chiều chưa tách riêng ảnh hưởng của số chiều, bán kính và phân bố điểm.
 
-\section{Độ ổn định và chi phí thực nghiệm}\label{sec:repeat}
+\VNsection{Độ ổn định và chi phí thực nghiệm}\label{sec:repeat}
 
 \subsection{Chọn lại tham số trên mười tập huấn luyện}
 
@@ -151,7 +151,7 @@ s_v=\sqrt{\frac{\sum_{j=1}^b(v_j-\bar v)^2}{b-1}}.
 \end{equation}
 
 \begin{table}[!t]
-\caption{Sáu độ đo trên tập kiểm tra. Mỗi phương pháp có mười lần hợp lệ. Hai cột lần lượt là trung bình và độ lệch chuẩn mẫu.}
+\VNtablecaption{Sáu độ đo trên tập kiểm tra. Mỗi phương pháp có mười lần hợp lệ. Hai cột lần lượt là trung bình và độ lệch chuẩn mẫu.}
 \label{tab:stability}
 \centering\small
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}

@@ -1,6 +1,6 @@
 \begingroup\emergencystretch=1.4em
 
-\section{Giới thiệu và động lực nghiên cứu}
+\VNsection{Giới thiệu và động lực nghiên cứu}
 
 Giả sử một hãng xe muốn chia khu vực đón khách để bố trí tài xế vào giờ cao điểm. Trên bản đồ, các lượt đón tập trung quanh bến xe nhưng lại trải thành một dải cong dọc bờ sông. Hãng chưa biết nên chia thành bao nhiêu khu vực. Nếu hai bến được xếp chung, người điều xe còn muốn biết những điểm nào đã nối chúng lại với nhau.
 
@@ -26,7 +26,7 @@ Thuật toán Lloyd lần lượt gán điểm cho tâm gần nhất rồi tính
 
 \textbf{Về thực nghiệm.} Hai tác giả đo thời gian, đếm số lần tính khoảng cách và đánh giá chất lượng cụm trên dữ liệu mô phỏng, dữ liệu có nhãn và ảnh. Nhóm tái hiện một phần kết quả ở mục 5.2 (TN01) và 5.4 (TN02) của \cite{chen_classix}, sau đó thử thay điểm đại diện (TN03) và áp dụng CLASSIX trên dữ liệu mới (TN04).
 
-\section{Cách CLASSIX gom điểm và ghép nhóm}
+\VNsection{Cách CLASSIX gom điểm và ghép nhóm}
 
 \subsection{Đầu vào và kết quả cần tìm}
 
@@ -188,7 +188,7 @@ a^*(p)\in\arg\min_{1\le a\le\ell}\lVert (p-\mu)-z_a\rVert_2^2,\quad \widehat y(p
 
 Hàm \texttt{predict} không tạo nhóm mới. Lúc gom, điểm thuộc nhóm đầu tiên có thể nhận nó. Lúc dự đoán, điểm lấy nhãn của tâm gần nhất. Vì thế, ngay cả khi đưa lại tập huấn luyện vào \texttt{predict}, kết quả vẫn có thể khác \texttt{labels\_}.
 
-\section{Cơ sở lý thuyết và độ phức tạp}
+\VNsection{Cơ sở lý thuyết và độ phức tạp}
 
 \subsection{Khoảng cách trên PC1 khác khoảng cách thật bao nhiêu?}
 
@@ -256,7 +256,7 @@ Với CLASSIX, khi nhiều điểm qua bước lọc nhưng ít điểm được
 
 Hai tác giả đo mười lần liên tiếp trên một luồng và ghi nhận thời gian tăng gần tuyến tính ở một số cấu hình \cite[mục 5.1]{chen_classix}. Ở TN01 và TN02, nhóm lưu thời gian của một lần chạy và đếm riêng số truy vấn cây. TN03 và TN04 có phép đo lặp trên cùng máy. Việc diễn giải phải tính tới thư viện, số luồng và phạm vi từng phép đo \cite{kriegel17}.
 
-\section{Phân tích phê bình}
+\VNsection{Phân tích phê bình}
 Ba ví dụ dưới đây đi từ chi phí tính toán đến hình dạng cụm và khả năng giải thích. Trong phần này, ví dụ về Breast Cancer sử dụng giao thức bổ sung 228 cấu hình ở Mục~\ref{sec:team}.
 
 \subsection{Ba điểm mạnh qua các thực nghiệm}
@@ -285,7 +285,7 @@ Bảng~\ref{cx:sign} so sánh hai cách chọn dấu PC1. Cách thứ nhất ch�
 
 \begin{table}[!t]
 \centering
-\caption{ARI khi đổi dấu PC1 trong TN01, TN02 và TN04. Cột cuối dùng quy ước tái hiện.}
+\VNtablecaption{ARI khi đổi dấu PC1 trong TN01, TN02 và TN04. Cột cuối dùng quy ước tái hiện.}
 \label{cx:sign}
 \small
 \begin{tabular}{@{}lrr@{}}
