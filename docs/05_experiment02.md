@@ -10,9 +10,9 @@ DBSCAN có tách được hình dạng phức tạp tốt hơn CLASSIX khi đư�
 
 ## 2. Dữ liệu và tham số
 
-Nhóm lấy sáu tệp từ `exps/data/Shape sets/` trong [mã tác giả](https://github.com/nla-group/classix/tree/master/exps), phiên bản 1.5.3, cây Git `45150d36d092dd17ddfb972edb5e796118771d3f`. [Bản sao](../data/shape/) giữ nguyên từng byte. [Bộ nạp](../src/shape.py) kiểm tra SHA-256 trước khi đọc. Hai cột đầu là tọa độ, cột thứ ba là nhãn. Không xáo trộn hàng. Hình 10 còn có D31 và R15, nằm ngoài phạm vi nhóm chọn.
+Nhóm lấy sáu tệp từ [exps/data/Shape sets/](https://github.com/nla-group/classix/tree/45150d36d092dd17ddfb972edb5e796118771d3f/exps/data/Shape%20sets) trong CLASSIX 1.5.3 tại commit `45150d3`. [Bản sao](../data/shape/) giữ nguyên từng byte. [Bộ nạp](../src/shape.py) kiểm tra SHA-256 trước khi đọc. Hai cột đầu là tọa độ, cột thứ ba là nhãn. Không xáo trộn hàng. Hình 10 còn có D31 và R15, nằm ngoài phạm vi nhóm chọn.
 
-[Tham số](../src/config02.py) lấy theo vị trí bộ dữ liệu trong hàm `rn_cluster_shape`, tệp `exps/run_shape_bk.py` dòng 98–105 và 118–161. SHA-256 của tệp là `858bc63229efa6067cdccff89169759ebdc6d97977507fc16718e427ed68dedf`. Bảng dưới dùng dấu chấm thập phân như Python. Bấm vào tên để xem hình tương ứng.
+[Tham số](../src/config02.py) lấy theo vị trí bộ dữ liệu trong hàm `rn_cluster_shape`, tệp [exps/run_shape_bk.py](https://github.com/nla-group/classix/blob/45150d36d092dd17ddfb972edb5e796118771d3f/exps/run_shape_bk.py#L98-L161) dòng 98–105 và 118–161. [Lệnh đối chiếu](../README.md#mã-nguồn-tác-giả-và-phương-pháp-đối-chiếu) kiểm tra SHA-256 của tệp này là `858bc63229efa6067cdccff89169759ebdc6d97977507fc16718e427ed68dedf`. Bảng dưới dùng dấu chấm thập phân như Python. Bấm vào tên để xem hình tương ứng.
 
 | Dữ liệu | Mẫu | Lớp | DBSCAN (eps, min_samples) | Distance (radius, min_pts) | Density (radius, min_pts) |
 |---|---:|---:|---:|---:|---:|

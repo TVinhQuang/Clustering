@@ -18,7 +18,7 @@
 
 Xinye Chen và Stefan Güttel (2024). **[Fast and explainable clustering based on sorting](https://doi.org/10.1016/j.patcog.2024.110298)**. *Pattern Recognition*, tập 150, bài 110298.
 
-[Đọc PDF trong dự án](paper/paper.pdf) · [Bản arXiv v2](https://arxiv.org/pdf/2202.01456v2) · [Mã nguồn của tác giả](https://github.com/nla-group/classix)
+[Đọc PDF trong dự án](paper/paper.pdf) · [Bản arXiv v2](https://arxiv.org/pdf/2202.01456v2) · [Mã tác giả 1.5.3](https://github.com/nla-group/classix/tree/45150d36d092dd17ddfb972edb5e796118771d3f) · [Kiểm tra 18 phân hoạch](#mã-nguồn-tác-giả-và-phương-pháp-đối-chiếu)
 
 CLASSIX sắp xếp các điểm theo hình chiếu lên thành phần chính thứ nhất. Thứ tự này giúp thuật toán bỏ qua nhiều phép tính khoảng cách khi gom các điểm gần nhau thành nhóm nhỏ. Sau đó, thuật toán ghép các nhóm thành cụm theo một trong hai tiêu chí.
 
@@ -27,7 +27,7 @@ CLASSIX sắp xếp các điểm theo hình chiếu lên thành phần chính th
 | Theo khoảng cách | Hai điểm khởi đầu của hai nhóm có đủ gần nhau không? |
 | Theo mật độ | Mật độ vùng giao có đạt ngưỡng của công thức (4) hoặc của bản tác giả 1.5.3 không? |
 
-Nhóm cài đặt thuật toán dựa trên mô tả trong bài báo. Mã nguồn của tác giả chỉ dùng để kiểm tra và đối chiếu kết quả.
+Nhóm tự cài đặt [CLASSIX](src/classix.py) theo mô tả trong bài báo. Các cấu hình TN01–02 lấy từ mã thực nghiệm của tác giả. Nhóm chạy riêng bản Python của tác giả để đối chiếu kết quả.
 
 ## Phần A · Đọc và phản biện bài báo
 
@@ -148,7 +148,7 @@ Các cột thời gian đo một lần fit. Các cột `pairs_*` chỉ đếm c�
 Clustering/
 ├── paper/
 │   └── paper.pdf       # Bài báo CLASSIX
-├── classix-master/     # Mã tham khảo của tác giả, chỉ lưu trên máy
+├── classix-master/     # Tùy chọn, do lệnh đối chiếu tạo trên máy
 ├── docs/               # Tài liệu nghiên cứu
 ├── src/                # Mã nguồn do nhóm tự viết
 ├── notebooks/          # Notebook thực nghiệm
@@ -217,12 +217,32 @@ python -m marimo run notebooks/03_ablation_study.py
 python -m marimo run notebooks/04_new_dataset.py
 ```
 
-**Đối chiếu độc lập.** Hai notebook đầu tính lại các chỉ số từ nhãn [01](data/reference01.json) và [02](data/reference02.json). Nếu muốn tạo lại nhãn, đặt [mã tác giả](https://github.com/nla-group/classix) 1.5.3 trong `classix-master/` với thư mục `classix/` và `exps/` ngay bên trong. Dùng bản Python không Cython. Hai lệnh đầu ghi nhãn mới vào `rerun/reference01.json` và `rerun/reference02.json` của từng thực nghiệm. Dùng các bản này để so với nhãn đã lưu trong `data/`. Lệnh cuối sinh cả bốn notebook độc lập. Thêm `--only 04_new_dataset` để chỉ xuất 04.
+Để xuất cả bốn notebook độc lập, chạy `python notebooks/build_colab.py`. Thêm `--only 04_new_dataset` để chỉ xuất 04.
+
+## Mã nguồn tác giả và phương pháp đối chiếu
+
+**Kiểm tra nhanh.** Sau khi [cài môi trường](#truy-cập-dự-án), chạy lệnh sau từ thư mục gốc để tái hiện đối chiếu trên chín bộ dữ liệu. Bốn notebook Colab có thể chạy độc lập, không cần bước này.
+
+```bash
+python -m src.check_reference --compare
+```
+
+| Thành phần | Nguồn và vai trò |
+|---|---|
+| Nhóm tự cài đặt | [Tiền xử lý](src/preprocessing.py), [gom điểm](src/aggregation.py), [ghép nhóm](src/merging.py), [xử lý ngoại lai](src/outliers.py) và [lớp CLASSIX](src/classix.py). |
+| Mã của Chen và Güttel | [CLASSIX 1.5.3 tại commit `45150d3`](https://github.com/nla-group/classix/tree/45150d36d092dd17ddfb972edb5e796118771d3f) · [Bản Python](https://github.com/nla-group/classix/blob/45150d36d092dd17ddfb972edb5e796118771d3f/classix/clustering.py) · [Giấy phép MIT](https://github.com/nla-group/classix/blob/45150d36d092dd17ddfb972edb5e796118771d3f/LICENSE). |
+| Dữ liệu và tham số | TN01 dùng [ba bộ dữ liệu thực](docs/04_experiment01.md) và [tham số gốc](https://github.com/nla-group/classix/blob/45150d36d092dd17ddfb972edb5e796118771d3f/exps/run_real_world.py#L975-L1092). TN02 dùng [sáu bộ Shape](docs/05_experiment02.md) và [tham số gốc](https://github.com/nla-group/classix/blob/45150d36d092dd17ddfb972edb5e796118771d3f/exps/run_shape_bk.py#L98-L161). |
+| Nhãn đối chiếu | Hai notebook đầu tính lại các chỉ số từ nhãn tác giả đã lưu cho [TN01](data/reference01.json) và [TN02](data/reference02.json). Lệnh trên tạo lại nhãn trong bộ nhớ và so với cả bản lưu lẫn kết quả vừa chạy của nhóm. |
+
+**Cách đọc kết quả.** Với mỗi bộ dữ liệu, nhóm đối chiếu hai cách ghép Distance và Density. Kết quả đã kiểm tra là **TN01 khớp 6/6, TN02 khớp 12/12**. ARI bằng 1 giữa hai phân hoạch cho biết các mẫu được chia cụm giống nhau dù số hiệu cụm có thể khác. ARI so với nhãn lớp thật được báo cáo riêng.
+
+**Cách lấy mã.** [Lệnh đối chiếu](src/check_reference.py) tải 20 tệp (khoảng 304 KiB) từ đúng commit trên vào `classix-master/` nếu thư mục này chưa có. Lệnh kiểm tra SHA-256 của tám tệp Python, hai chương trình thực nghiệm chứa tham số, chín tệp dữ liệu và giấy phép. Nếu thư mục đã có, lệnh kiểm tra tại chỗ, giữ nguyên tệp và dừng khi có tệp thiếu hoặc sai mã băm. Chỉ các tệp đã kiểm tra được dùng để chạy bản Python gốc, không cần biên dịch Cython. Thư mục này được [loại khỏi Git](.gitignore).
+
+Để chỉ tải và kiểm tra tệp, chạy `python -m src.check_reference`. Nếu cần lưu nhãn mới ra đĩa, sau bước này chạy hai lệnh dưới đây. Mặc định, mỗi lệnh ghi vào `rerun/reference01.json` hoặc `rerun/reference02.json` của thực nghiệm tương ứng và giữ nguyên nhãn trong `data/`.
 
 ```bash
 python -m src.reference01
 python -m src.reference02
-python notebooks/build_colab.py
 ```
 
 ## Weights & Biases – Experiment Tracking
@@ -292,7 +312,7 @@ Các run trong project được công khai để giảng viên xem. Trước khi
 
 ## Chạy thử CLASSIX
 
-Thuật toán chỉ cần NumPy và SciPy. Bộ kiểm thử dùng thêm thư viện thực nghiệm. Ngoài 108 kiểm thử tại thời điểm viết báo cáo, nhóm có [bốn kiểm thử đối chiếu](src/tests/test_new_data.py) với dữ liệu và kết quả gốc của TN03–04. Bốn notebook đã chạy độc lập và tái lập 48 CSV ngoài các cột thời gian. Khi xuất ipynb, chương trình so SHA-256 của từng tệp nhúng với mã và dữ liệu hiện tại. Xem [biên bản nghiệm thu](docs/09_verification.md) để tra kết quả từng notebook và giới hạn kiểm tra.
+Thuật toán chỉ cần NumPy và SciPy. Bộ kiểm thử dùng thêm thư viện thực nghiệm. Ngoài 108 kiểm thử tại thời điểm viết báo cáo, nhóm có [bốn kiểm thử đối chiếu TN03–04](src/tests/test_new_data.py) và [kiểm thử quy trình lấy mã tác giả](src/tests/test_check_reference.py). Bốn notebook đã chạy độc lập và tái lập 48 CSV ngoài các cột thời gian. Khi xuất ipynb, chương trình so SHA-256 của từng tệp nhúng với mã và dữ liệu hiện tại. Xem [biên bản nghiệm thu](docs/09_verification.md) để tra kết quả từng notebook và giới hạn kiểm tra.
 
 ```bash
 python -m unittest discover -s src/tests -v

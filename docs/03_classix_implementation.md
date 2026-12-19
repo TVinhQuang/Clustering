@@ -34,7 +34,9 @@ Trên ví dụ này, thuộc tính `dataScale_` của bản tác giả 1.5.3 kh�
 
 ## Đối chiếu độc lập với bản của tác giả
 
-Đoạn dưới chỉ để kiểm tra sau khi đã tự cài đặt. Chạy từ thư mục gốc khi có bản tác giả trong `classix-master/` và đã cài thêm `pandas`, `matplotlib`, `requests`. Mã trong `src/` hoạt động độc lập. So sánh từng cặp mẫu có cùng cụm hay không vì hai chương trình có thể đánh số nhãn khác nhau.
+Để [đối chiếu 18 cấu hình TN01 và TN02](../README.md#mã-nguồn-tác-giả-và-phương-pháp-đối-chiếu), chạy `python -m src.check_reference --compare` từ thư mục gốc sau khi cài [các thư viện](../requirements.txt). Để chỉ chuẩn bị bản tác giả 1.5.3 trong `classix-master/` cho ví dụ dưới đây, chạy `python -m src.check_reference`.
+
+Ví dụ này so sánh từng cặp mẫu có cùng cụm hay không vì hai chương trình có thể đánh số nhãn khác nhau. Bản CLASSIX do nhóm viết hoạt động độc lập với mã tác giả.
 
 ```python
 import sys
