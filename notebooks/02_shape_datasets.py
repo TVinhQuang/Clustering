@@ -249,7 +249,8 @@ def _(mo):
 
 @app.cell
 def _(OUTPUT, Path, log_results, os, result):
-    output_dir = Path(os.getenv("CLASSIX_OUTPUT", str(OUTPUT)))
+    from src.outputs import result_dir
+    output_dir = result_dir(OUTPUT, os.getenv("CLASSIX_OUTPUT") or OUTPUT / "notebook")
     result.save(output_dir, figures=True)
     _run_id = log_results(result, directory=output_dir)
     print("Thư mục kết quả", output_dir)

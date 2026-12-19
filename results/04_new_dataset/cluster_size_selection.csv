@@ -1,0 +1,13 @@
+method,tau,eligible,status,candidate,J_grid,eps,min_samples,covered_grid,smallest_grid,clusters_grid,radius,scale,min_pts,extent,pc1_sign,density_rule,outliers
+dbscan,0.0,35,selected,35,0.17001933356325094,3.9109658139287524,2.0,526.0,2.0,2.0,,,,,,,
+dbscan,0.025,2,selected,123,-0.30417519575565954,2.5180954522303005,10.0,306.0,17.0,2.0,,,,,,,
+dbscan,0.05,2,selected,123,-0.30417519575565954,2.5180954522303005,10.0,306.0,17.0,2.0,,,,,,,
+dbscan,0.1,0,N/A,,,,,,,,,,,,,,
+distance,0.0,127,selected,271,0.6606668813897674,,,569.0,2.0,2.0,0.9514610753133655,2.0,2.0,median_norm,first_nonpositive,union,reassign
+distance,0.025,30,selected,319,0.4441610589644913,,,569.0,16.0,2.0,0.439135880913861,1.5,3.0,median_norm,first_nonpositive,union,reassign
+distance,0.05,22,selected,394,0.3374356284329978,,,569.0,139.0,2.0,0.292757253942574,1.5,5.0,median_norm,first_nonpositive,union,reassign
+distance,0.1,18,selected,394,0.3374356284329978,,,569.0,139.0,2.0,0.292757253942574,1.5,5.0,median_norm,first_nonpositive,union,reassign
+density,0.0,28,selected,772,0.4210854007006599,,,569.0,15.0,2.0,0.731893134856435,,5.0,median_norm,first_nonpositive,union,reassign
+density,0.025,8,selected,772,0.4210854007006599,,,569.0,15.0,2.0,0.731893134856435,,5.0,median_norm,first_nonpositive,union,reassign
+density,0.05,4,selected,803,0.32896930031103655,,,569.0,170.0,2.0,0.5123251943995045,,20.0,median_norm,first_nonpositive,union,reassign
+density,0.1,2,selected,803,0.32896930031103655,,,569.0,170.0,2.0,0.5123251943995045,,20.0,median_norm,first_nonpositive,union,reassign

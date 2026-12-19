@@ -1,0 +1,167 @@
+\section{Thiết kế và tiêu chí đánh giá}\label{sec:design}
+
+\subsection{Phạm vi và nguồn đối chiếu}
+
+Hai thực nghiệm đầu trả lời câu hỏi liệu cùng cấu hình có tạo ra cùng phân hoạch và điểm số hay không. TN01 lấy ba trong tám bộ dữ liệu ở Bảng 2 của bài báo. TN02 lấy sáu bộ hai chiều trong Hình 10 và Bảng 5, để lại D31 và R15 ngoài phạm vi. TN03 thay đúng một thành phần khi ghép để tìm nguyên nhân làm đổi cụm. TN04 đặt bài toán khác, chọn cấu hình khi chưa dùng nhãn của bộ dữ liệu mới.
+
+Nhóm tự viết các bước sắp xếp, gom, ghép, gán lại, dự đoán và truy vết. NumPy tính SVD, SciPy cung cấp cây tìm kiếm, hàm Beta và thuật toán gán. DBSCAN và các độ đo chuẩn dùng scikit-learn. Nhóm lấy tệp dữ liệu và giá trị tham số thí nghiệm từ kho công khai của tác giả \cite{repo}. Mã CLASSIX 1.5.3 của tác giả được chạy riêng bằng Python, tắt Cython, để tạo nhãn đối chiếu. Khi đánh giá, cả hai bộ nhãn được đưa qua cùng hàm chấm. Như vậy, có thể phân biệt khác biệt ở phân hoạch với khác biệt do hai cách tính chỉ số.
+
+Bảng~\ref{tab:params} ghi các tham số cố định trước khi tái hiện. Ba bộ đầu đều có ba lớp, lần lượt có 4, 13 và 7 đặc trưng. Sáu bộ còn lại có hai đặc trưng. Giữ thứ tự mẫu, bỏ nhãn và cột định danh trước khi học, kiểm tra nội dung bằng SHA-256. Các tham số do tác giả chọn có thể đã hưởng lợi từ nhãn trên chính các bộ này. Vì thế, đạt lại điểm số đã công bố chưa cho biết cách chọn bán kính trên một bộ chưa biết nhãn.
+
+\begin{table}[!t]
+\caption{Cấu hình tái hiện. Hai số trong mỗi ô lần lượt là bán kính và ngưỡng số mẫu. Với CLASSIX, bán kính ghi ở đây là hệ số tương đối $r$.}
+\label{tab:params}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Dữ liệu & $n$ & DBSCAN & Distance & Density\\
+ & & $\varepsilon$, MinPts & $r$, $m_0$ & $r$, $m_0$\\
+\midrule
+\rowsinput parameters_body.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Chấm trên toàn bộ mẫu và kiểm tra riêng nhiễu}
+
+Gọi $n_{ij}$ là số mẫu thuộc lớp thật $i$ và nhận nhãn dự đoán $j$. Dấu chấm thay cho chỉ số được lấy tổng. Độ chính xác phân cụm (ACC) dùng phép ghép Hungarian một đối một trên bảng đếm, với $\mathcal M$ là tập các ghép khả dĩ. Đặt $h$ bằng số mẫu có nhãn khác $-1$, độ phủ là $c$.
+
+\begin{equation}\label{eq:acc}
+\mathrm{ACC}=\frac{1}{n}\max_{M\in\mathcal M}\sum_{(i,j)\in M}n_{ij},
+\qquad c=\frac{h}{n}.
+\end{equation}
+
+Để khớp quy ước của tác giả, sáu độ đo ngoại tại coi $-1$ như một nhãn dự đoán. Riêng \st{} loại cột $-1$ trước khi ghép nhưng vẫn chia cho $n$. Hai điểm cùng bị loại vì nhiễu do đó có thể đóng góp vào độ đồng thuận theo cặp, dù thuật toán chưa tìm được cụm hợp lệ cho điểm nào trong hai điểm ấy.
+
+Đặt $T=\sum_{ij}\binom{n_{ij}}{2}$, $A_y=\sum_i\binom{n_{i\cdot}}{2}$, $A_c=\sum_j\binom{n_{\cdot j}}{2}$ và $P_n=\binom n2$. Chúng lần lượt đếm số cặp chung lớp và chung cụm, số cặp chung lớp, số cặp chung cụm và tổng số cặp. ARI hiệu chỉnh mức trùng hợp kỳ vọng khi cố định hai phân bố biên \cite{hubert85}. FMI là trung bình nhân của độ chính xác và độ bao phủ theo cặp. Với mẫu số khác không,
+\begin{equation}\label{eq:ari}
+\mathrm{ARI}=\frac{T-A_y A_c/P_n}{(A_y+A_c)/2-A_y A_c/P_n},
+\quad\mathrm{FMI}=\frac{T}{\sqrt{A_y A_c}}.
+\end{equation}
+
+Gọi $I$ là thông tin tương hỗ của hai dãy nhãn, $\bar H$ là trung bình cộng entropy của chúng và $\mathbb E I$ là kỳ vọng dưới phép hoán vị giữ các tổng biên \cite{vinh}. Hai chỉ số thông tin tương hỗ chuẩn hóa (NMI) và hiệu chỉnh (AMI) được tính theo
+\begin{equation}\label{eq:mi}
+\mathrm{NMI}=\frac{I}{\bar H},\qquad
+\mathrm{AMI}=\frac{I-\mathbb E I}{\bar H-\mathbb E I}.
+\end{equation}
+V-measure (VM) là trung bình điều hòa giữa tính đồng nhất của cụm và mức tập trung của từng lớp trong một cụm. Với trọng số bằng nhau, VM trùng NMI chuẩn hóa bằng trung bình cộng. Giữ cả hai cột để tra cứu nhưng chỉ tính đây là một nguồn bằng chứng. Trường hợp suy biến dùng quy ước của scikit-learn 1.7.2.
+
+\subsection{Tách sai lệch làm tròn khỏi sai lệch thuật toán}
+
+Với một chỉ số tính lại $v$ và giá trị in $v_0\ne0$, nhóm dùng sai lệch tương đối tuyệt đối theo phần trăm
+\begin{equation}\label{eq:err}
+e(v,v_0)=100\,\frac{|v-v_0|}{|v_0|}.
+\end{equation}
+Khi $v_0=0$, chỉ báo sai lệch tuyệt đối. Phép kiểm thứ nhất so với số in có hai chữ số thập phân. Phép kiểm thứ hai tính ARI giữa nhãn của nhóm và nhãn tham khảo trên đúng thứ tự hàng. Hoán vị tên cụm giữ nguyên ARI, trong khi chỉ so số cụm có thể bỏ sót các thay đổi thành viên.
+
+\section{Tái hiện trên chín bộ dữ liệu}\label{sec:repro}
+
+\subsection{TN01. Dữ liệu thực}
+
+Mỗi cột của Iris, Wine và Seeds được trừ trung bình và chia cho độ lệch chuẩn tổng thể. Cả ba phương pháp nhận cùng ma trận. CLASSIX dùng hướng PC1 theo mẫu đầu, hệ số ghép Distance $\lambda=1{,}5$ và gán lại các nhóm thuộc cụm nhỏ. Density dùng luật \texttt{union} trong \eqref{cx:14}. Bảng~\ref{tab:repro} cho thấy Density đạt ARI cao nhất trên cả ba bộ. Khoảng cách so với Distance trên Seeds chỉ là 0,0107, nhỏ hơn nhiều so với 0,3305 trên Wine.
+
+\begin{table}[!t]
+\caption{ARI của ba phương pháp. Mỗi ô ghi số in trong bài báo ở trên và kết quả tính lại ở dưới. In đậm điểm tính lại cao nhất trong hàng, kể cả đồng hạng.}
+\label{tab:repro}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Bộ dữ liệu & DBSCAN & Distance & Density\\
+\midrule
+\rowsinput reproduction_body.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Trên Wine, DBSCAN tìm hai cụm và đánh dấu 33 trong 178 mẫu là nhiễu. ACC đạt 0,7191, cao hơn 0,6461 của Distance. Khi coi mọi mẫu nhiễu là sai, \st{} của DBSCAN chỉ còn 0,5674. Density tìm ba cụm, phủ đủ 178 mẫu và đạt ACC 0,9326. Kết quả này cho thấy cần đọc ARI cùng độ phủ ngay cả khi dữ liệu có số lớp nhỏ.
+
+Trên Seeds, Distance chỉ giữ được 35 trong 210 mẫu nếu loại các thành phần dưới chín điểm. ARI tăng từ 0,0181 lên 0,6952 sau khi gán lại 175 mẫu. Hai lượt dùng chung nhóm và cùng đồ thị ghép. Phần lớn mẫu nhận nhãn qua bước xử lý cụm nhỏ nên chỉ mô tả ngưỡng nối hai điểm mở sẽ không giải thích được điểm số cuối.
+
+\subsection{TN02. Hình dạng cụm và quy ước tiền xử lý}
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.93\textwidth]{shape.pdf}
+\caption{Tái tạo sáu hàng của thí nghiệm hình dạng từ dữ liệu gốc. Từ trái sang phải là lớp thật và ba phân hoạch tính lại. Phép ghép màu theo lớp chỉ phục vụ hiển thị. Dấu nhân là mẫu nhiễu. Chú ý vành ngoài trên Pathbased và hai nhánh gần nhau trên Spiral.}
+\label{fig:shape}
+\end{figure*}
+
+Mục 5.4 của bài báo đề cập chuẩn hóa theo cột. Trong chương trình thực nghiệm của tác giả, CLASSIX dùng tọa độ gốc còn DBSCAN dùng Z-score với độ lệch chuẩn mẫu. Nhóm giữ cách xử lý này khi tái hiện. Vì vậy, so sánh giữa hai họ phương pháp còn mang ảnh hưởng của tiền xử lý. Để kiểm tra, nhóm chuẩn hóa lại hai trục trên Flame và giữ nguyên tham số Density theo \texttt{min\_ball}. ARI giảm từ 0,9667 xuống 0. Việc đổi đơn vị theo từng trục làm đổi hình học lân cận, PC1 và bán kính thực.
+
+Hình~\ref{fig:shape} cho thấy Density nhận đủ các nhánh trên Jain và Spiral. Trên Aggregation, Density tìm bảy cụm và đạt ARI 0,9642, còn cả DBSCAN và Distance đều tìm sáu cụm. Hai trường hợp đáng chú ý là Compound và Pathbased, nơi DBSCAN dẫn theo ARI nhưng bỏ lại lần lượt 80 và 134 mẫu.
+
+Trên Pathbased, 109 trong 110 điểm của một lớp cùng mang nhãn $-1$. Khi cho phép ghép cột nhiễu với một lớp, DBSCAN đạt ACC 0,9133. Bỏ cột đó khỏi phép ghép, chỉ còn 165 trong 300 mẫu được ghép đúng, tương ứng \st{} bằng 0,5500. Density đạt 0,8733 theo cả hai quy ước và phủ đủ 300 điểm. Nếu ứng dụng cần gán cụm cho từng mẫu, hai cách đọc này dẫn tới lựa chọn khác nhau.
+
+Trên Compound, việc gán lại cũng có thể làm giảm độ đồng thuận. Với Density, trước khi lọc, 50 mẫu lớp 1 nằm trong 50 thành phần riêng. Ngưỡng $m_0=6$ loại cả lớp. Giữ nhãn nhiễu cho ARI 0,9312. Khi gán lại, 47 mẫu trong số này vào cùng cụm với 92 mẫu lớp 2, ARI còn 0,8458. Trường hợp này khác Seeds ở chỗ các mẫu bị loại tập trung vào một lớp nên quy ước gộp nhiễu đã tình cờ bảo toàn quan hệ cùng lớp.
+
+Trên cả sáu bộ, nhóm giữ quy ước dấu PC1 và cách gán lại như TN01, nhưng dùng \texttt{min\_ball} theo mã tác giả. So với \texttt{union}, ARI tăng trên Flame, giảm từ 0,7119 xuống 0,6803 trên Pathbased và giữ nguyên trên bốn bộ còn lại. Chọn luật có ARI cao hơn riêng cho từng bộ sẽ làm sai lệch phép tái hiện.
+
+\subsection{Mức khớp với bài báo và mã tham khảo}
+
+Bảng~\ref{tab:err} tóm tắt sai lệch lớn nhất của từng chỉ số. Phụ lục~\ref{app:repro} cho đủ 108 phép đối chiếu. Với Wine, DBSCAN cho ARI 0,435853 so với 0,44, tương đương 0,9425\%. Với Pathbased, Distance cho AMI 0,695024 so với 0,70, tương đương 0,7108\%. Sai lệch tuyệt đối lớn nhất của toàn bộ hai bảng là 0,004976, vẫn dưới nửa đơn vị ở chữ số thập phân thứ hai.
+
+\begin{table}[!t]
+\caption{Sai lệch tương đối lớn nhất theo \eqref{eq:err}, đơn vị \%. Mỗi cột có 9 phép so ở TN01 và 18 phép so ở TN02.}
+\label{tab:err}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Thí nghiệm & ARI & AMI & FMI & VM\\
+\midrule
+TN01 & 0,9425 & 0,7017 & 0,5864 & 0,7233\\
+TN02 & 0,5895 & 0,7108 & 0,4876 & 0,5594\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Khi làm tròn như bản in, cả 36 ô TN01 và 72 ô TN02 đều khớp. Trong đó 72 ô thuộc CLASSIX và 36 ô thuộc DBSCAN. Với sáu phân hoạch CLASSIX ở TN01 và mười hai ở TN02, ARI giữa hai bản cài đặt đều bằng 1. Chênh lệch chỉ số ngoại tại giữa hai bản không quá $2{,}3\times10^{-16}$. Những quan sát này phù hợp với sai lệch do làm tròn ở bảng in, trong phạm vi các cấu hình đã chọn. Chúng không bảo đảm hai chương trình cho kết quả giống nhau với mọi thứ tự hàng hay mọi dữ liệu mới.
+
+\section{TN03. Vai trò của điểm đại diện}\label{sec:ablation}
+
+\subsection{Chỉ thay đại diện ở bước ghép}
+
+Điểm mở $z_a$ nằm về một phía của nhóm theo hướng duyệt, trong khi trọng tâm đại diện cho vị trí trung bình. Nếu điểm trung bình mô tả vùng dữ liệu tốt hơn, liệu dùng nó để quyết định cạnh có làm các cụm khớp với lớp thật hơn? Đặt $\mu_a$ là trọng tâm nhóm $G_a$ và $\beta_a$ là tọa độ chiếu của trọng tâm.
+\begin{equation}\label{eq:center}
+\mu_a=\frac{\sum_{i\in G_a}x_i}{|G_a|},\quad
+\beta_a=v_1^T\mu_a,\quad \lVert\mu_a-z_a\rVert_2\le R.
+\end{equation}
+
+Bất đẳng thức cuối xuất phát từ tính lồi của quả cầu gom. Tuy nhiên, hai trọng tâm có thể gần nhau hơn $R$. Với hai nhóm một chiều $\{0,1\}$ và $\{2\}$, hai điểm mở 0 và 2 cách nhau 2 còn hai trọng tâm cách nhau 1,5. Ở $R=1$ và $\lambda=1{,}5$, chỉ nhánh trọng tâm nối hai nhóm. Dùng cửa sổ PC1 cũ để loại cặp điểm mở sẽ bỏ sót cạnh này.
+
+Nhóm gom một lần trên mỗi bộ, giữ nguyên $R$, $\lambda$, $m_0$ và chỉ thay $z_a,z_b$ bằng $\mu_a,\mu_b$ khi xét cạnh trong \eqref{cx:9}. Cả hai nhánh vẫn dùng điểm mở để gán lại. Tổng cộng mỗi nhánh xét 83.020 cặp đại diện, gồm cả những cạnh tạo chu trình. Nhánh điểm mở khớp CLASSIX Distance ở cả chín bộ. Khi tối ưu cho trọng tâm, nhóm sắp lại theo $\beta_a$ và ánh xạ về mã nhóm cũ. Thứ tự ấy đảo ở 5 đến 54 cặp nhóm liên tiếp tùy bộ. Cả 198 cấu hình của phép quét đều khớp kết quả duyệt mọi cặp.
+
+\begin{table}[!t]
+\caption{Thay điểm mở bằng trọng tâm tại $\lambda=1{,}5$. Hai cột cuối ghi ARI. Cột cạnh ghi số thêm và số mất. Cột cụm ghi số cụm cuối trước và sau thay đổi.}
+\label{tab:ablate}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Dữ liệu & Cạnh $+/-$ & Cụm & Điểm mở & Trọng tâm\\
+\midrule
+\rowsinput ablation_body.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Vì sao thêm cạnh có thể làm tăng số cụm?}
+
+Bảng~\ref{tab:ablate} cho thấy ARI giảm trên chín bộ khi thay điểm mở bằng trọng tâm. Mức giảm trung bình là 0,1469 khi cho mỗi bộ cùng trọng số. Compound chỉ giảm 0,000152 dù số cụm tăng từ 6 lên 9. Trên Iris, ARI giảm 0,0021 nhưng NMI tăng 0,0164, AMI tăng 0,0189 và FMI tăng 0,0095. Đổi chỉ số có thể đổi cả chiều kết luận trên một bộ.
+
+\textbf{Flame.} Ngưỡng ghép là 1,3725. Hai khoảng cách giữa các cặp nhóm 34–37 và 37–43 giảm từ 1,4577 và 1,4500 xuống 1,2311 và 1,0783. Hai cạnh mới nối thành đường $34\to37\to43$. Nhánh điểm mở tạo năm thành phần gồm 157, 72, 8, 2 và 1 mẫu. Với $m_0=9$, hai cụm đủ lớn. Nhánh trọng tâm tạo ba thành phần có 236, 2 và 2 mẫu. Chỉ còn một cụm đủ lớn nên cả bốn mẫu còn lại được chuyển vào đó.
+
+Để kiểm tra cơ chế, với mỗi cạnh trong 321 cạnh thay đổi trên chín bộ, nhóm khôi phục riêng cạnh ấy về trạng thái ban đầu rồi ghép và gán lại. Mỗi lượt bắt đầu từ cùng đồ thị trọng tâm đầy đủ. Trên Flame, bốn trong 21 cạnh mới nối các thành phần cũ khác nhau. Chỉ có hai cạnh mà bỏ riêng từng cạnh làm đổi số cụm cuối. Bỏ 34–37 cho hai cụm với ARI 0,8695, còn bỏ 37–43 cho hai cụm với ARI 0,9337. Đây là phép giải thích hậu nghiệm, chưa phải thuật toán để chọn cạnh cần bỏ.
+
+\textbf{Spiral.} Tổng số cạnh tăng từ 63 lên 64, nhưng ba cạnh 10–12, 10–13 và 22–24 bị mất. Bốn cạnh mới không nối lại được hai đầu của các cạnh cũ. Thêm lại riêng từng cạnh bị mất đều làm số cụm giảm từ 6 xuống 5. Đồ thị sau thay đại diện vừa thêm vừa bớt cạnh nên không còn tính lồng nhau như khi chỉ tăng $\lambda$ trên cùng tập đại diện.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.98\textwidth]{scale.pdf}
+\caption{Độ nhạy theo hệ số ghép trên cùng các nhóm ban đầu. Mỗi đường gồm 11 ngưỡng cách nhau 0,1. Tại nét đứt, điểm mở đạt ARI cao hơn trên cả chín bộ. Hai đường trên Flame và Spiral cho thấy tác động của việc thay đại diện phụ thuộc ngưỡng.}
+\label{fig:sweep}
+\end{figure*}
+
+\subsection{Đổi ngưỡng ghép và đo thời gian}
+
+Ngưỡng gốc được chọn cho điểm mở. Để xem kết luận có phụ thuộc vào ngưỡng đó không, nhóm quét $\lambda$ từ 1 đến 2 trên chín bộ với hai đại diện (Hình~\ref{fig:sweep}). Trên Spiral, khi tăng từ 1,5 lên 1,6, ARI của trọng tâm tăng từ 0,7315 lên 1. Trên Flame, phải giảm xuống 1,4 mới tách lại được hai cụm với ARI 0,8073. Hai chiều thay đổi trái ngược cho thấy không thể sửa cả hai trường hợp bằng cùng một điều chỉnh nhỏ.
+
+Nếu dùng nhãn để lấy đỉnh ARI của mỗi đường, trọng tâm thắng năm bộ, hòa một bộ và thua ba bộ. Phép so ở ngưỡng cố định cho biết hậu quả của việc thay trực tiếp đại diện. So đỉnh cho biết tiềm năng trong miền đã quét khi có nhãn. Không dùng các đỉnh đó làm kết quả chọn tham số không giám sát.
+
+Phép đo riêng luân phiên hai nhánh sau ba lượt làm nóng, giữ 20 lượt cho mỗi nhánh trên mỗi bộ, tổng cộng 360 lượt. Đồng hồ tính từ lúc xác định đại diện đến sau ghép, xử lý cụm nhỏ và trả nhãn về mẫu. Không tính gom, vẽ hay chấm điểm. Điểm mở có trung vị thấp hơn trên bảy bộ, song các khoảng từ tứ phân vị thứ nhất đến thứ ba đều giao nhau. Chẳng hạn, trên Flame hai trung vị là 0,277 và 0,276 ms. Thử nghiệm dùng cùng cách duyệt mọi cặp nên không đo lợi ích của cửa sổ PC1.

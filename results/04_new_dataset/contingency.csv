@@ -1,0 +1,8 @@
+method,cluster,M,B,size
+dbscan,-1,27,16,43
+dbscan,0,185,339,524
+dbscan,1,0,2,2
+distance,0,2,0,2
+distance,1,210,357,567
+density,0,15,0,15
+density,1,197,357,554

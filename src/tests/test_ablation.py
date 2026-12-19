@@ -1,107 +1,140 @@
-"""Kiểm thử đại diện trọng tâm (representative='centroid') và đối chiếu vét cạn."""
-
+"""Kiểm tra thay đại diện chỉ ở bước ghép Distance."""
 import unittest
 
 import numpy as np
-from numpy.testing import assert_array_equal
+from numpy.testing import assert_array_equal, assert_allclose
 
-from src import CLASSIX
-from src.aggregation import aggregate
-from src.merging import group_centroids, merge_groups
-from src.preprocessing import prepare_data
+from src.ablation import merge_all_pairs, representatives
 
 
-def _brute_force_centroid_connected(points, group_labels, n_groups, limit):
-    """Tính bao đóng bắc cầu trên mọi cặp trọng tâm mà không lọc theo PC1."""
-    centroids = group_centroids(points, group_labels, n_groups)
-    connected = np.eye(n_groups, dtype=bool)
-    for i in range(n_groups):
-        for j in range(i):
-            if np.linalg.norm(centroids[i] - centroids[j]) <= limit:
-                connected[i, j] = connected[j, i] = True
-    for mid in range(n_groups):
-        connected |= connected[:, mid, None] & connected[mid, None, :]
-    return connected
+class AblationTests(unittest.TestCase):
+    def test_centroids_follow_membership_not_consecutive_rows(self):
+        x = np.array([[0., 1], [5, 0], [2, 3], [5, 6], [5, 3]])
+        centers = representatives(x, np.array([0, 1, 0, 1, 1]), np.array([0, 1]), "centroid")
+        assert_allclose(centers, [[1, 2], [5, 3]])
+        starts = representatives(x, np.array([0, 1, 0, 1, 1]), np.array([0, 1]), "start")
+        assert_array_equal(starts, [[0, 1], [5, 0]])
 
+    def test_cycle_counts_all_eligible_edges_at_boundary(self):
+        points = np.array([[0., 0], [20., 0], [0., 3.], [4., 0]])
+        labels, edges = merge_all_pairs(points, 5.0)
+        self.assertEqual(edges, {(0, 2), (0, 3), (2, 3)})
+        assert_array_equal(labels, [0, 1, 0, 0])
 
-class CentroidAblationTests(unittest.TestCase):
-    def test_start_and_centroid_diverge_both_directions_with_identical_groups(self):
-        # Ca 1: Điểm khởi đầu cách nhau 1.4 <= 1.5 (ghép), trọng tâm cách 2.08 > 1.5 (tách).
-        X_split = [[0.0]] * 4 + [[0.2], [1.4]] + [[2.3]] * 4
-        # Đặt mext thủ công qua extent='projection' hoặc kiểm tra ở mức merge_groups với R=1.
-        data = prepare_data(X_split)
-        groups = aggregate(data, 1.0)
-        self.assertEqual(len(groups.starts), 2)
-        assert_array_equal(merge_groups(data, groups.starts, 1.0, "distance", 1.5,
-                                        representative="start", group_labels=groups.labels),
-                           [0, 0])
-        assert_array_equal(merge_groups(data, groups.starts, 1.0, "distance", 1.5,
-                                        representative="centroid", group_labels=groups.labels),
-                           [0, 1])
+    def test_single_group_is_preserved(self):
+        labels, edges = merge_all_pairs(np.array([[1., 0]]), 0)
+        self.assertEqual(edges, set())
+        assert_array_equal(labels, [0])
 
-        # Ca 2: Điểm khởi đầu cách nhau 1.6 > 1.5 (tách), trọng tâm cách 0.85 <= 1.5 (ghép).
-        X_join = [[0.0], [0.9], [0.95], [0.95], [0.95], [1.6], [1.6], [1.6]]
-        data_j = prepare_data(X_join)
-        groups_j = aggregate(data_j, 1.0)
-        self.assertEqual(len(groups_j.starts), 2)
-        assert_array_equal(merge_groups(data_j, groups_j.starts, 1.0, "distance", 1.5,
-                                        representative="start", group_labels=groups_j.labels),
-                           [0, 1])
-        assert_array_equal(merge_groups(data_j, groups_j.starts, 1.0, "distance", 1.5,
-                                        representative="centroid", group_labels=groups_j.labels),
-                           [0, 0])
+    def test_centroid_can_create_edge_outside_start_window(self):
+        x = np.array([[0.], [1.], [2.]])
+        groups, starts = np.array([0, 0, 1]), np.array([0, 2])
+        edges = []
+        for kind in ("start", "centroid"):
+            _, links = merge_all_pairs(representatives(x, groups, starts, kind), 1.5)
+            edges.append(links)
+        self.assertEqual(edges, [set(), {(0, 1)}])
 
-    def test_non_monotonic_centroid_pc1_order_in_2d(self):
-        # Đảm bảo PC1 là trục hoành. Nhóm 0 mở tại x=0 nhưng kéo trọng tâm tới x=0.95/2 > 0.2.
-        # Nhóm 1 mở tại (0.2, 2.0) có trọng tâm x=0.2 < trọng tâm nhóm 0.
-        X = np.array([
-            [-10.0, 0.0],
-            [0.0, 0.0],
-            [0.95, 0.0],
-            [0.95, 0.0],
-            [0.95, 0.0],
-            [0.2, 2.0],
-            [10.0, 0.0],
-        ])
-        data = prepare_data(X)
-        groups = aggregate(data, 1.0)
-        centroids = group_centroids(data.points, groups.labels, len(groups.starts))
-        scores = centroids @ data.direction
-        # Xác nhận thứ tự hình chiếu trọng tâm bị đảo ngược so với thứ tự nhóm ban đầu.
-        self.assertFalse(np.all(np.diff(scores) >= 0))
-        merged = merge_groups(data, groups.starts, 1.0, "distance", 1.5,
-                              representative="centroid", group_labels=groups.labels)
-        expected = _brute_force_centroid_connected(data.points, groups.labels, len(groups.starts), 1.5)
-        assert_array_equal(expected, merged[:, None] == merged[None, :])
-
-    def test_classix_preserves_initial_groups_and_validates_representative(self):
-        X = np.array([[0.0, 0.0], [0.9, 0.0], [0.95, 0.0], [1.6, 0.0], [1.6, 0.0], [5.0, 0.0]])
-        m_start = CLASSIX(radius=0.5, method="distance", representative="start").fit(X)
-        m_cent = CLASSIX(radius=0.5, method="distance", representative="centroid").fit(X)
-        assert_array_equal(m_start.group_labels_, m_cent.group_labels_)
-        assert_array_equal(m_start.start_indices_, m_cent.start_indices_)
-        self.assertEqual(m_start.n_groups_, m_cent.n_groups_)
-
+    def test_invalid_choice_cannot_silently_fall_back(self):
         with self.assertRaises(ValueError):
-            CLASSIX(method="distance", representative="median").fit(X)
-        with self.assertRaises(ValueError):
-            CLASSIX(method="density", representative="centroid").fit(X)
+            representatives(np.array([[1.]]), np.array([0]), np.array([0]), "unknown")
 
-    def test_exhaustive_centroid_merging_matches_all_pairs(self):
-        rng = np.random.default_rng(2026)
-        for d in (1, 2, 3):
-            for trial in range(80):
-                X = rng.normal(size=(int(rng.integers(3, 36)), d))
-                data = prepare_data(X)
-                R = float(rng.uniform(0.05, 2.2))
-                scale = float(rng.uniform(1.0, 2.0))
-                groups = aggregate(data, R)
-                with self.subTest(d=d, trial=trial):
-                    labels = merge_groups(
-                        data, groups.starts, R, "distance", scale,
-                        representative="centroid", group_labels=groups.labels,
-                    )
-                    expected = _brute_force_centroid_connected(
-                        data.points, groups.labels, len(groups.starts), scale * R
-                    )
-                    assert_array_equal(expected, labels[:, None] == labels[None, :])
+    def test_both_variants_reassign_using_the_original_starts(self):
+        from src.ablation import compare_representatives
+        # R = 1, mỗi nhóm ngoài cùng có hai điểm.
+        # Điểm 2,2 gần điểm mở 4 hơn 0 nhưng gần trọng tâm 0,5 hơn 4,5.
+        x = np.array([[0.], [1.], [2.2], [4.], [5.]])
+        result = compare_representatives(x, dict(
+            radius=1/1.56, extent="median_norm", pc1_sign="first_nonpositive",
+            method="distance", scale=1, min_pts=2, outliers="reassign"))
+        for branch in (result.start, result.centroid):
+            assert_array_equal(branch.labels, [0, 0, 1, 1, 1])
+            self.assertEqual(branch.reassigned, 1)
+            self.assertEqual(len(branch.edges), 0)
+
+    def test_all_small_groups_stay_noise(self):
+        from src.ablation import compare_representatives
+        opts = dict(radius=0.1, method="distance", min_pts=3, outliers="reassign",
+                    pc1_sign="first_nonpositive", extent="median_norm", scale=1.5)
+        result = compare_representatives([[0], [5]], opts)
+        for branch in (result.start, result.centroid):
+            self.assertEqual(branch.reassigned, 0)
+            assert_array_equal(branch.labels, [-1, -1])
+        with self.assertRaises(ValueError):
+            compare_representatives([[0], [5]], dict(opts, method="density"))
+
+
+class Experiment03Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from src.experiment03 import run_experiment
+        cls.result = run_experiment()
+
+    def test_controls_reproduce_all_nine_original_runs(self):
+        from src.data import ROOT
+        import pandas as pd
+        old = pd.concat([pd.read_csv(ROOT / "results" / sub / "scores.csv")
+                         for sub in ("01_real_datasets", "02_shape_datasets")])
+        reference = old.query("method=='distance' and source=='group'").set_index("dataset")
+        current = self.result.scores.query("method=='start'").set_index("dataset")
+        self.assertEqual(len(current), 9)
+        cols = ["clusters", "groups", "ACC", "NMI", "ARI", "AMI", "FMI", "VM"]
+        assert_allclose(current.loc[reference.index, cols], reference[cols], atol=1e-10)
+        self.assertTrue((self.result.comparison.ARI_vs_original == 1).all())
+
+    def test_all_changed_edges_have_a_valid_threshold_crossing(self):
+        edges = self.result.edges
+        self.assertGreater(len(edges), 0)
+        self.assertTrue((edges.i < edges.j).all())
+        self.assertFalse(edges.duplicated(["dataset", "i", "j"]).any())
+        self.assertTrue(((edges.start_distance <= edges.limit) !=
+                         (edges.centroid_distance <= edges.limit)).all())
+        for row in self.result.comparison.itertuples():
+            self.assertEqual(row.pairs, row.groups * (row.groups - 1) // 2)
+            self.assertEqual(row.edges_start + row.added - row.removed, row.edges_centroid)
+            self.assertAlmostEqual(row.delta_ARI, row.ARI_centroid - row.ARI_start)
+
+    def test_flame_bridge_is_tested_with_everything_else_fixed(self):
+        r = self.result
+        row = r.edges.query("dataset=='Flame' and i==37 and j==43").iloc[0]
+        self.assertEqual(row.change, "added")
+        self.assertEqual(row.clusters_if_reverted, 2)
+        self.assertGreater(row.ARI_if_reverted, 0.5)
+        labels = r.assignments.query("dataset=='Flame'")
+        self.assertEqual(labels.centroid.nunique(), 1)
+        self.assertEqual(labels.start.nunique(), 2)
+
+    def test_tracking_has_deltas_and_no_invented_paper_comparison(self):
+        from src import tracking
+        r = self.result
+        values = tracking.scalar_values(r)
+        self.assertAlmostEqual(values["Flame/ablation/delta_ARI"], -0.869513387546)
+        self.assertEqual(values["Flame/centroid_group/clusters"], 1)
+        self.assertFalse(any("_paper/" in k for k in values))
+        self.assertIsNone(tracking.log_results(r, mode="disabled"))
+
+    def test_saved_reports_match_calculations(self):
+        import tempfile
+        from pathlib import Path
+        import pandas as pd
+        from src.data import ROOT
+        scratch = ROOT / ".tmp"
+        scratch.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as work:
+            self.result.save(work)
+            for key in ("scores", "comparison", "edges", "assignments"):
+                actual = pd.read_csv(Path(work) / (key + ".csv"))
+                pd.testing.assert_frame_equal(actual, getattr(self.result, key),
+                                              check_dtype=False, check_exact=False)
+
+    def test_flame_plot_selects_both_individually_decisive_added_edges(self):
+        from src.plots03 import flame_edges
+        frame = flame_edges(self.result)
+        self.assertEqual(set(zip(frame.i, frame.j)), {(34, 37), (37, 43)})
+        self.assertTrue((frame.clusters_if_reverted == 2).all())
+
+    def test_palette_distinguishes_surplus_compound_clusters(self):
+        from src.plots import palette
+        labels = self.result.assignments.query("dataset=='Compound'")
+        colors = palette(labels.truth.to_numpy(), labels.centroid.to_numpy())
+        self.assertEqual(len(set(colors.values())), 9)

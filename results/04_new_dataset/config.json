@@ -1,108 +1,222 @@
 {
   "experiment": "experiment-04-new-dataset",
-  "dataset": "BreastCancer",
-  "samples": 569,
-  "features": 30,
-  "classes": {
-    "0": "benign (357)",
-    "1": "malignant (212)"
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "dependencies": {
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.7.2",
+      "matplotlib": "3.11.2",
+      "threadpoolctl": "3.8.0"
+    },
+    "pools": [
+      {
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "version": "0.3.34.237.2"
+      },
+      {
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "version": "0.3.31.dev"
+      },
+      {
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "version": null
+      }
+    ],
+    "warmups": 3,
+    "repeats": 20,
+    "schedule": "cyclic rotation, warmups excluded",
+    "clock": "perf_counter, milliseconds",
+    "quartiles": "linear interpolation"
   },
-  "seed": 2026,
-  "preprocessing": "Z-score, ddof=0, original row order, no label leakage",
-  "unsupervised_selection": "maximize Silhouette subject to clusters >= 2, min_cluster_size >= ceil(0.05*n), coverage >= 0.8 (with explicit relaxed fallback if empty)",
-  "sha256": {
-    "BreastCancer": "62dce411778129f3cd79e514e076cf8baac37c12249b61b6907134c9b1b8b5b6"
+  "seed": null,
+  "dataset": {
+    "name": "Breast Cancer Wisconsin (Diagnostic)",
+    "doi": "10.24432/C5DW2B",
+    "url": "https://archive.ics.uci.edu/static/public/17/breast+cancer+wisconsin+diagnostic.zip",
+    "sha256": {
+      "wdbc.data": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a",
+      "WDBC.csv": "ae64e5b7766be9401e88c4d2e35945964704ef24276119bf78546ec9847361b2",
+      "WDBC_labels.csv": "876367de31bb18b36015d31e87fd83f020b10547be713312ee3a2b0c259e8629"
+    },
+    "license": "CC BY 4.0",
+    "samples": 569,
+    "features": [
+      "mean_radius",
+      "mean_texture",
+      "mean_perimeter",
+      "mean_area",
+      "mean_smoothness",
+      "mean_compactness",
+      "mean_concavity",
+      "mean_concave_points",
+      "mean_symmetry",
+      "mean_fractal_dimension",
+      "radius_error",
+      "texture_error",
+      "perimeter_error",
+      "area_error",
+      "smoothness_error",
+      "compactness_error",
+      "concavity_error",
+      "concave_points_error",
+      "symmetry_error",
+      "fractal_dimension_error",
+      "worst_radius",
+      "worst_texture",
+      "worst_perimeter",
+      "worst_area",
+      "worst_smoothness",
+      "worst_compactness",
+      "worst_concavity",
+      "worst_concave_points",
+      "worst_symmetry",
+      "worst_fractal_dimension"
+    ],
+    "dimensions": 30,
+    "order": "wdbc.data, zero-based, exclude ID and diagnosis",
+    "labels": {
+      "0": "M",
+      "1": "B"
+    },
+    "counts": [
+      212,
+      357
+    ],
+    "missing": 0,
+    "duplicates": 0
   },
-  "python": "3.12.10",
-  "dependencies": {
-    "numpy": "2.5.5",
-    "scipy": "1.18.1",
-    "pandas": "3.1.2",
-    "scikit-learn": "1.7.2",
-    "matplotlib": "3.11.2"
+  "preprocessing": "Z-score ddof=0 full dataset, Euclidean, 30D, PCA 2D for display only",
+  "protocol": {
+    "objective": "coverage * (silhouette + 1) - 1",
+    "internal": "non-noise only, Euclidean 30D",
+    "coverage_min": 0.5,
+    "valid": "2 <= k < covered, k <= floor(sqrt(covered)), finite silhouette",
+    "tie": "round score to 12 decimals, higher coverage, then first grid index",
+    "on_failure": "stop before y",
+    "min_samples_or_min_pts": [
+      2,
+      3,
+      5,
+      10,
+      20,
+      30
+    ],
+    "eps_quantiles": [
+      0.05,
+      0.075,
+      0.1,
+      0.125,
+      0.15,
+      0.175,
+      0.2,
+      0.225,
+      0.25,
+      0.275,
+      0.3,
+      0.325,
+      0.35,
+      0.375,
+      0.4,
+      0.425,
+      0.45,
+      0.475,
+      0.5,
+      0.525,
+      0.55,
+      0.575,
+      0.6,
+      0.625,
+      0.65,
+      0.675,
+      0.7,
+      0.725,
+      0.75,
+      0.775,
+      0.8,
+      0.825,
+      0.85,
+      0.875,
+      0.9,
+      0.925,
+      0.95
+    ],
+    "eps_reference": "distance to min_samples including self",
+    "radius_factors": [
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1.0,
+      1.125,
+      1.25,
+      1.375,
+      1.5,
+      1.625,
+      1.75,
+      1.875,
+      2.0,
+      2.125,
+      2.25,
+      2.375,
+      2.5
+    ],
+    "radius_reference": "median d5 including self / median_norm",
+    "distance_scale": [
+      1.1,
+      1.25,
+      1.5,
+      1.75,
+      2.0
+    ],
+    "density_scale": "unused",
+    "common": {
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "density_rule": "union",
+      "outliers": "reassign"
+    }
   },
-  "grids": {
+  "selected": {
+    "dbscan": 35,
+    "distance": 271,
+    "density": 772
+  },
+  "models": {
     "dbscan": {
-      "eps": [
-        1.5,
-        1.75,
-        2.0,
-        2.25,
-        2.5,
-        2.75,
-        3.0,
-        3.25,
-        3.5,
-        3.75,
-        4.0,
-        4.25,
-        4.5,
-        4.75,
-        5.0,
-        5.25,
-        5.5
-      ],
-      "min_samples": [
-        5,
-        10,
-        15
-      ]
+      "min_samples": 2,
+      "eps": 3.9109658139287524,
+      "n_jobs": 1,
+      "metric": "euclidean"
     },
     "distance": {
-      "radius": [
-        0.2,
-        0.225,
-        0.25,
-        0.275,
-        0.3,
-        0.325,
-        0.35,
-        0.375,
-        0.4,
-        0.425,
-        0.45,
-        0.475,
-        0.5,
-        0.525,
-        0.55,
-        0.575,
-        0.6
-      ],
-      "min_pts": [
-        5,
-        10,
-        15
-      ]
+      "method": "distance",
+      "scale": 2.0,
+      "radius": 0.9514610753133655,
+      "min_pts": 2,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "density_rule": "union",
+      "outliers": "reassign"
     },
     "density": {
-      "radius": [
-        0.3,
-        0.325,
-        0.35,
-        0.375,
-        0.4,
-        0.425,
-        0.45,
-        0.475,
-        0.5,
-        0.525,
-        0.55,
-        0.575,
-        0.6,
-        0.625,
-        0.65,
-        0.675,
-        0.7,
-        0.725,
-        0.75,
-        0.775,
-        0.8
-      ],
-      "min_pts": [
-        5,
-        10,
-        15
-      ]
+      "method": "density",
+      "radius": 0.731893134856435,
+      "min_pts": 5,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "density_rule": "union",
+      "outliers": "reassign"
     }
-  }
+  },
+  "noise_scoring": "all rows, -1 as label except ACC_strict (no match) and internal (omit)",
+  "posthoc": "ARI only after locking all models, outlier alternatives for diagnosis of merging",
+  "timing": "fit only, Z-score separate, one thread, cyclic order, search includes internal metrics and selection, shared grids and distances separate, excludes posthoc, I/O and plots"
 }

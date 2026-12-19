@@ -1,0 +1,61 @@
+% Biên dịch từ thư mục docs/report bằng XeLaTeX và BibTeX, hoặc Tectonic.
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Liberation Sans}}
+\IfFontExistsTF{Consolas}{\setmonofont[Scale=0.88]{Consolas}}{\setmonofont[Scale=0.86]{Liberation Mono}}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Tái hiện và đánh giá CLASSIX trong phân cụm dữ liệu},
+pdfauthor={Phạm Đặng Thiên Quốc, Phạm Nguyễn Trường Huy, Trần Vinh Quang},
+pdfsubject={Phân cụm và ứng dụng},pdflang={vi-VN},bookmarksnumbered=true}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\appendixname}{Phụ lục}
+\newcommand{\runid}[1]{\href{https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/#1}{\texttt{#1}}}
+\newcommand{\st}{\ensuremath{\mathrm{ACC}_{\text{chặt}}}}
+\newcommand{\ar}{\ensuremath{\rightarrow}}
+\graphicspath{{figures/}{../paper_analysis_ieee/figures/}{../../results/04_new_dataset/stability/figures/}}
+\setlength{\emergencystretch}{1.5em}
+\hyphenpenalty=10000
+\pagestyle{plain}
+\makeatletter
+\let\rowsinput\@@input
+\makeatother
+\begin{document}
+\title{Tái hiện và đánh giá CLASSIX\\ trong phân cụm dữ liệu}
+\author{\IEEEauthorblockN{Phạm Đặng Thiên Quốc}
+\IEEEauthorblockA{MSSV 24127524}
+\and\IEEEauthorblockN{Phạm Nguyễn Trường Huy}
+\IEEEauthorblockA{MSSV 24127401}
+\and\IEEEauthorblockN{Trần Vinh Quang}
+\IEEEauthorblockA{MSSV 24127523}}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Trên bộ dữ liệu Wisconsin, cấu hình CLASSIX đạt điểm Silhouette cao nhất khi ghép theo khoảng cách lại xếp 567 trong 569 mẫu vào cùng một cụm. Hiện tượng này đặt ra hai câu hỏi khi tái hiện CLASSIX của Chen và Güttel. Những lựa chọn nào khi gom và ghép nhóm quyết định phân hoạch cuối cùng? Khi chuyển sang dữ liệu mới, tiêu chí chọn tham số phản ánh cấu trúc cần tìm đến mức nào?
+
+Chúng tôi cài đặt lại CLASSIX bằng Python, dùng phép chiếu lên thành phần chính thứ nhất để loại các cặp ở xa và lưu các cạnh nối nhóm để giải thích kết quả. Trên ba bộ dữ liệu thực và sáu bộ dữ liệu hình dạng, cả 108 giá trị được chọn từ hai bảng của bài báo đều khớp ở độ chính xác hai chữ số thập phân. Cả 18 phân hoạch CLASSIX trùng với bản cài đặt của tác giả. Việc tái hiện đòi hỏi phân biệt hai quy tắc ghép theo mật độ, cố định dấu của trục chiếu và xử lý đúng thang đo của từng bộ dữ liệu.
+
+Khi giữ nguyên các nhóm và ngưỡng ghép theo khoảng cách, thay điểm mở bằng trọng tâm làm chỉ số Rand hiệu chỉnh (ARI) trung bình giảm từ 0,7686 xuống 0,6217. Khi dùng nhãn thật để so sánh ARI cao nhất của mỗi đại diện qua các ngưỡng, trọng tâm vượt điểm mở trên năm trong chín bộ. Trên Wisconsin, quy tắc chọn chính từ 834 cấu hình cho ARI dưới 0,04 ở cả ba phương pháp. Phân tích hậu nghiệm cho thấy các cụm rất nhỏ có thể làm điểm Silhouette tăng cao. Trong một giao thức bổ sung với mười lần chia phân tầng, mỗi cách ghép của CLASSIX đạt ARI cao hơn trên năm tập kiểm tra. Kết quả cho thấy cần báo cáo cả cỡ cụm, độ phủ và cách chọn tham số khi đánh giá khả năng áp dụng trên dữ liệu mới.
+\end{abstract}
+
+\begin{IEEEkeywords}
+CLASSIX, phân cụm dựa trên mật độ, sắp xếp, tái hiện thực nghiệm, độ ổn định.
+\end{IEEEkeywords}
+
+\input{theory}
+\input{experiments}
+\input{wdbc}
+\input{conclusion}
+\onecolumn
+\bibliographystyle{IEEEtran}
+\begingroup\raggedright
+\bibliography{references}
+\endgroup
+\input{appendix}
+\end{document}

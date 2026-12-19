@@ -1,0 +1,122 @@
+{
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "logical_cpus": 16,
+  "dependencies": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.7.2",
+    "matplotlib": "3.11.2",
+    "threadpoolctl": "3.8.0"
+  },
+  "pools": [
+    {
+      "internal_api": "openblas",
+      "num_threads": 16,
+      "version": "0.3.34.237.2"
+    },
+    {
+      "internal_api": "openblas",
+      "num_threads": 16,
+      "version": "0.3.31.dev"
+    },
+    {
+      "internal_api": "openmp",
+      "num_threads": 16,
+      "version": null
+    }
+  ],
+  "warmups": 3,
+  "repeats": 20,
+  "schedule": "cyclic rotation, warmups excluded",
+  "clock": "perf_counter, milliseconds",
+  "quartiles": "linear interpolation",
+  "models": {
+    "Iris": {
+      "radius": 0.225,
+      "method": "distance",
+      "min_pts": 4,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "outliers": "reassign",
+      "pc1_sign": "first_nonpositive"
+    },
+    "Wine": {
+      "radius": 0.425,
+      "method": "distance",
+      "min_pts": 4,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "outliers": "reassign",
+      "pc1_sign": "first_nonpositive"
+    },
+    "Seeds": {
+      "radius": 0.15,
+      "method": "distance",
+      "min_pts": 9,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "outliers": "reassign",
+      "pc1_sign": "first_nonpositive"
+    },
+    "Aggregation": {
+      "radius": 0.1,
+      "method": "distance",
+      "min_pts": 0,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "Compound": {
+      "radius": 0.1,
+      "method": "distance",
+      "min_pts": 2,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "Flame": {
+      "radius": 0.2,
+      "method": "distance",
+      "min_pts": 9,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "Jain": {
+      "radius": 0.3,
+      "method": "distance",
+      "min_pts": 0,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "Pathbased": {
+      "radius": 0.15,
+      "method": "distance",
+      "min_pts": 10,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "Spiral": {
+      "radius": 0.25,
+      "method": "distance",
+      "min_pts": 5,
+      "scale": 1.5,
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    }
+  },
+  "unit": "ms",
+  "scope": "representatives + all-pairs Distance + outlier treatment and label mapping",
+  "excluded": "loading, Z-score, PC1, aggregation, checks, reversal, scoring, I/O, W&B"
+}

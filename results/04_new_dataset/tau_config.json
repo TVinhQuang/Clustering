@@ -1,0 +1,15 @@
+{
+  "source": "reference",
+  "sha256": "f268a783f5841ef601282577a70e4b96a3d7cfd04fdf4f2db0b8ac53667c744b",
+  "rows": 834,
+  "per_mille": [
+    0,
+    25,
+    50,
+    100
+  ],
+  "experiment": "experiment-04-size-sensitivity",
+  "parent_run": "umlozmfz",
+  "seed": null,
+  "selection": "original J, minimum fraction of covered samples"
+}

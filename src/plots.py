@@ -3,7 +3,8 @@
 from pathlib import Path
 
 import matplotlib as mpl
-import matplotlib.pyplot as plt
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 from scipy.optimize import linear_sum_assignment
@@ -11,13 +12,21 @@ from sklearn.decomposition import PCA
 from sklearn.metrics import adjusted_rand_score
 from sklearn.metrics.cluster import contingency_matrix
 
-COLORS = ["#007878", "#C85610", "#7153B5", "#2272BF", "#B5346A", "#698423", "#946529"]
+COLORS = ["#007878", "#C85610", "#7153B5", "#2272BF", "#B5346A", "#698423",
+          "#946529", "#CB9228", "#426077", "#864468"]
 NAMES = {"truth": "Nhãn thật", "dbscan": "DBSCAN", "distance": "CLASSIX Distance",
          "density": "CLASSIX Density"}
 INK = "#142D43"
 
 
-def _palette(y, labels):
+def report_figure(figsize):
+    """Tạo hình để lưu tệp mà không cần Tk hoặc đổi backend của notebook."""
+    fig = Figure(figsize=figsize)
+    FigureCanvasAgg(fig)
+    return fig
+
+
+def palette(y, labels):
     """Ghép màu theo giao lớn nhất, dùng màu riêng cho cụm thừa, tách nhiễu."""
     valid = labels != -1
     groups = np.unique(labels[valid])
@@ -45,16 +54,17 @@ def _scatter(name, samples, project):
     else:
         xy = x
         note = "Hai tọa độ gốc  /  cùng tỷ lệ trục trong cả bốn khung"
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 6.45), sharex=True, sharey=True)
+    fig = report_figure((7.2, 6.45))
+    axes = fig.subplots(2, 2, sharex=True, sharey=True)
     fig.subplots_adjust(left=.074, right=.98, top=.805, bottom=.105, wspace=.12, hspace=.44)
     fig.text(.055, .936, name, fontsize=17, weight="bold")
     fig.text(.055, .893, f"{len(x)} mẫu    ·    {note}", fontsize=9, color="#415970")
     pad = np.ptp(xy, axis=0) * .065
     for ax, (method, label) in zip(axes.flat, NAMES.items()):
         pred = samples[method]
-        palette = _palette(truth, pred)
+        colors = palette(truth, pred)
         noise = pred == -1
-        for k, color in palette.items():
+        for k, color in colors.items():
             layer = xy[pred == k]
             ax.scatter(*layer.T, s=11 if len(x) < 450 else 7, color=color, alpha=.9,
                        linewidth=.2, edgecolors="white", zorder=2)
@@ -65,7 +75,7 @@ def _scatter(name, samples, project):
         ax.set_aspect("equal", adjustable="box")
         ax.set_title(label, fontsize=10.5, weight="bold", pad=19)
         ax.text(.5, 1.032, f"ARI {adjusted_rand_score(truth, pred):.3f}    ·    "
-                f"{len(palette)} cụm    ·    {noise.sum()} nhiễu",
+                f"{len(colors)} cụm    ·    {noise.sum()} nhiễu",
                 transform=ax.transAxes, ha="center", fontsize=8.5, color="#415970")
         ax.set_facecolor("#F3F6F9")
         ax.tick_params(labelsize=7, length=0, pad=3)
@@ -87,7 +97,8 @@ def _heatmap(result, errors):
         cells = scores
     values = cells[cols].to_numpy()
     size = 1.58 + len(values) * .305
-    fig, ax = plt.subplots(figsize=(7.2, size))
+    fig = report_figure((7.2, size))
+    ax = fig.subplots()
     fig.subplots_adjust(left=.37, right=.97, top=1-1.21/size, bottom=.35/size)
     title = "Sai lệch tương đối (%)" if errors else "Chất lượng phân cụm"
     tip = "So với giá trị in trong bài báo  ·  Càng thấp càng tốt" if errors else (
@@ -138,4 +149,4 @@ def render(result, directory: Path):
                         raise ValueError(f"Nhãn tràn khung trên hình {name}")
             fig.savefig(directory / f"{name}.png", dpi=360)
             fig.savefig(directory / f"{name}.pdf", metadata={"CreationDate": None})
-            plt.close(fig)
+            fig.clear()

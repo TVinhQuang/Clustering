@@ -15,6 +15,7 @@ from sklearn.metrics import adjusted_rand_score
 from .classix import CLASSIX
 from .metrics import evaluate, noise_metrics, relative_error
 from .reference01 import read_reference
+from .outputs import result_dir
 
 
 @dataclass
@@ -31,7 +32,7 @@ class Results:
 
     def save(self, directory=None, *, figures=False) -> None:
         """Lưu bảng CSV, JSON và tùy chọn hình vẽ vào directory hoặc thư mục chuẩn."""
-        directory = Path(directory or self.output)
+        directory = result_dir(self.output, directory)
         directory.mkdir(exist_ok=True, parents=True)
         for key in ("scores", "comparison", "diagnostics", "outliers"):
             getattr(self, key).to_csv(directory / f"{key}.csv", index=False,

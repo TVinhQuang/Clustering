@@ -48,10 +48,10 @@ def _dense_overlap(left: set, right: set, distance: float, R: float, d: int,
 
 
 def group_centroids(points: np.ndarray, group_labels: np.ndarray, n_groups: int) -> np.ndarray:
-    """Tính trọng tâm từng nhóm theo đúng thứ tự ID nhóm 0..n_groups-1."""
+    """Trung bình tọa độ từng nhóm theo ID, trước khi sắp lại theo PC1."""
     counts = np.bincount(group_labels, minlength=n_groups)
-    if np.any(counts == 0):
-        raise ValueError("Mỗi nhóm phải chứa ít nhất một điểm.")
+    if len(counts) != n_groups or np.any(counts == 0):
+        raise ValueError("Mỗi nhóm phải có ít nhất một điểm.")
     centroids = np.zeros((n_groups, points.shape[1]), dtype=float)
     np.add.at(centroids, group_labels, points)
     return centroids / counts[:, None]
@@ -64,38 +64,33 @@ def merge_groups(data: PreparedData, starts: np.ndarray, R: float,
     """Trả nhãn thành phần liên thông cho từng nhóm trong thứ tự starts.
 
     starts chứa chỉ số trên data đã sắp. Với 'distance', ngưỡng ghép
-    là scale × R và representative chọn 'start' (điểm khởi đầu) hoặc
-    'centroid' (trọng tâm nhóm, sắp lại theo hình chiếu PC1 để lọc đúng).
-    Với 'density', xét các cặp có phần giao thể tích dương.
+    là scale × R. Với 'density', xét các cặp có phần giao thể tích dương.
     Nếu truyền trace, ghi cạnh thực đã ghép và số cặp đo tường minh.
     """
     if density_rule not in ("union", "min_ball"):
         raise ValueError("density_rule phải là 'union' hoặc 'min_ball'.")
     if method not in ("distance", "density"):
         raise ValueError("method phải là 'distance' hoặc 'density'.")
-    if representative not in ("start", "centroid"):
-        raise ValueError("representative phải là 'start' hoặc 'centroid'.")
-    if representative == "centroid" and method != "distance":
-        raise ValueError("representative='centroid' chỉ áp dụng cho method='distance'.")
-    if representative == "centroid" and group_labels is None:
-        raise ValueError("Cần truyền group_labels khi representative='centroid'.")
     if not 1 <= scale <= 2:
         raise ValueError("scale phải thuộc [1, 2].")
     if representative == "start":
         points = data.points[starts]
         scores = data.scores[starts]
         order = None
+    elif representative == "centroid" and method == "distance" and group_labels is not None:
+        # Không thể dùng cửa sổ PC1 trên trọng tâm theo thứ tự mở nhóm.
+        centers = group_centroids(data.points, group_labels, len(starts))
+        projections = centers @ data.direction
+        order = np.argsort(projections, kind="stable")
+        points, scores = centers[order], projections[order]
     else:
-        centroids = group_centroids(data.points, group_labels, len(starts))
-        centroid_scores = centroids @ data.direction
-        order = np.argsort(centroid_scores, kind="stable")
-        points = centroids[order]
-        scores = centroid_scores[order]
+        raise ValueError("Chọn start hoặc centroid với Distance và nhãn nhóm.")
     parent = np.arange(len(starts))
     if R == 0 or len(starts) < 2:
         return parent
 
     def root(i):
+        """Tìm đại diện thành phần chứa nhóm i, nén đường đi để giảm lần tra cứu sau."""
         # Nén đường đi khi tìm đại diện của một thành phần liên thông.
         while parent[i] != i:
             parent[i] = parent[parent[i]]
@@ -120,17 +115,17 @@ def merge_groups(data: PreparedData, starts: np.ndarray, R: float,
         orig_i = i if order is None else int(order[i])
         for offset in np.flatnonzero(distances <= limit):
             j = i + 1 + offset
-            orig_j = j if order is None else int(order[j])
+            orig_j = int(j) if order is None else int(order[j])
             a, b = root(orig_i), root(orig_j)
             if a == b:
                 continue
             if method == "density" and not _dense_overlap(
-                balls[orig_i], balls[orig_j], distances[offset], R, points.shape[1], density_rule
+                balls[i], balls[j], distances[offset], R, points.shape[1], density_rule
             ):
                 continue
             parent[max(a, b)] = min(a, b)
             if trace is not None:
-                trace.edges.append((orig_i, int(orig_j)))
+                trace.edges.append((orig_i, orig_j))
 
     roots = [root(i) for i in range(len(starts))]
     return np.unique(roots, return_inverse=True)[1]

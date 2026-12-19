@@ -1,0 +1,345 @@
+\begingroup\emergencystretch=1.4em
+
+\section{Bối cảnh và động lực nghiên cứu}
+
+Giả sử một hãng xe muốn chia khu vực đón khách để bố trí tài xế vào giờ cao điểm. Trên bản đồ, các lượt đón tập trung quanh bến xe nhưng lại trải thành một dải cong dọc bờ sông. Hãng chưa biết nên chia thành bao nhiêu khu vực. Nếu hai bến được xếp chung, người điều xe còn muốn biết những điểm nào đã nối chúng lại với nhau.
+
+Nhóm dùng ví dụ này để tìm hiểu CLASSIX, phương pháp mà Chen và Güttel \cite{chen_classix} đề xuất nhằm giảm số lần tính khoảng cách và giải thích được kết quả phân cụm.
+
+\subsection{K-Means và DBSCAN trong bài toán đón xe}
+
+\textbf{K-Means.} Hãng phải chọn trước số cụm $k$. Với $n$ mẫu có $d$ đặc trưng, gọi $p_i$ là mẫu thứ $i$, $b_j$ là tâm thứ $j$ và $a_i$ là chỉ số tâm được gán cho $p_i$. Mục tiêu là tìm $k$ cụm khác rỗng sao cho tổng bình phương khoảng cách từ mỗi mẫu đến tâm cụm của nó nhỏ nhất \cite[mục 2]{chen_classix}, \cite{lloyd82}.
+
+\begin{equation}\label{cx:1}
+\min_{a_i\in\{1,\ldots,k\},\ b_j\in\mathbb{R}^{d}}\ \sum_{i=1}^{n}\lVert p_i-b_{a_i}\rVert_2^2.
+\end{equation}
+
+Thuật toán Lloyd lần lượt gán điểm cho tâm gần nhất rồi tính lại tâm bằng trung bình các điểm trong cụm. Mỗi bước đều làm \eqref{cx:1} giảm hoặc giữ nguyên, nhưng kết quả còn phụ thuộc cách khởi tạo. Trên bản đồ, hai đoạn của cùng một con đường có thể bị tách ra chỉ vì chúng gần hai tâm khác nhau.
+
+\textbf{DBSCAN.} Một điểm là điểm lõi nếu lân cận bán kính $\varepsilon$ của nó có đủ số mẫu quy định, kể cả chính nó \cite{dbscan96}. Bằng cách nối các điểm lõi gần nhau rồi thêm điểm biên, DBSCAN có thể nhận ra cả dải ven sông. Tuy nhiên, cùng một ngưỡng có thể bỏ sót điểm ở ngoại ô hoặc nối nhầm hai bến ở trung tâm. Tìm láng giềng cho từng điểm cũng tốn thời gian khi phải xét nhiều cặp.
+
+\subsection{Đóng góp của bài báo}
+
+\textbf{Về lý thuyết.} Hai tác giả dùng giá trị kỳ dị lớn thứ hai để ước lượng phần chênh lệch mà phép chiếu bỏ qua. Với mô hình Gaussian, họ tính xác suất một điểm thực sự nằm trong bán kính gom sau khi đã qua bước lọc \cite[mục 4]{chen_classix}.
+
+\textbf{Về kỹ thuật.} CLASSIX sắp các điểm theo thành phần chính thứ nhất (PC1). Mỗi nhóm bắt đầu từ một điểm có sẵn trong dữ liệu. Thuật toán dùng chính điểm đó làm đại diện khi ghép các nhóm theo khoảng cách hoặc mật độ. Nhờ lưu lại những lần ghép, ta có thể giải thích vì sao hai điểm ở xa vẫn cùng cụm. Các điểm đại diện cũng giúp gán nhãn cho mẫu mới \cite[mục 3]{chen_classix}.
+
+\textbf{Về thực nghiệm.} Hai tác giả đo thời gian, đếm số lần tính khoảng cách và đánh giá chất lượng cụm trên dữ liệu mô phỏng, dữ liệu có nhãn và ảnh. Nhóm tái hiện một phần kết quả ở mục 5.2 (TN01) và 5.4 (TN02) của \cite{chen_classix}, sau đó thử thay điểm đại diện (TN03) và áp dụng CLASSIX trên dữ liệu mới (TN04).
+
+\section{Cách CLASSIX gom điểm và ghép nhóm}
+
+\subsection{Đầu vào và kết quả cần tìm}
+
+Với $n$ mẫu có $d$ đặc trưng số, gọi $I=\{1,\ldots,n\}$ là tập chỉ số mẫu, $C_j$ là tập chỉ số trong cụm thứ $j$ và $N$ là tập chỉ số nhiễu. Khi có $k$ cụm hợp lệ, mỗi mẫu nhận một nhãn $\widehat y_i$. Dấu $\dot\cup$ biểu thị hợp rời.
+
+\begin{equation}\label{cx:2}
+I=C_1\,\dot\cup\,\cdots\,\dot\cup\, C_k\,\dot\cup\,N,\quad \widehat y_i\in\{-1,1,\ldots,k\}.
+\end{equation}
+
+Ký hiệu $\widehat y_i$ là nhãn mà thuật toán gán cho mẫu $i$. Nếu $k=0$, tất cả các mẫu đều mang nhãn $-1$. Trong công thức, nhóm đánh số từ 1. Khi dẫn kết quả từ Python, nhóm giữ cách đếm từ 0 để tiện tra lại từng hàng dữ liệu.
+
+Số cụm phụ thuộc vào các nhóm hình thành và các cạnh nối giữa chúng. Bài báo không đặt ra một hàm mục tiêu chung như \eqref{cx:1}. Bài toán tối ưu ở bước tìm PC1 chỉ dùng để chọn hướng sắp xếp.
+
+Trong Hình~\ref{cx:flow}, hai nhánh ở giữa là hai lựa chọn. Sau khi gom điểm, ta chọn ghép theo khoảng cách (Distance) hoặc theo mật độ (Density). Nhóm chỉ dùng nhãn thật để đánh giá sau khi đã có kết quả phân cụm.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=\linewidth]{figures/01_pipeline.pdf}
+\caption{Sơ đồ nhóm vẽ theo mục 3 của \cite{chen_classix}. Mỗi lần chạy chọn một trong hai cách ghép. Trong sơ đồ này, nhóm chỉ dùng nhãn thật sau khi phân cụm.}\label{cx:flow}
+\end{figure*}
+
+\subsection{Sắp xếp theo PC1 và tính bán kính}
+
+Gọi $p_i$ là mẫu đầu vào sau bước tiền xử lý của từng thực nghiệm. Trừ trung bình $\mu$ chỉ dời gốc tọa độ nên giữ nguyên khoảng cách giữa các điểm.
+
+\begin{equation}\label{cx:3}
+\mu=n^{-1}\sum_{i=1}^{n}p_i,\quad x_i=p_i-\mu.
+\end{equation}
+
+Đặt $X$ là ma trận có hàng thứ $i$ bằng $x_i^T$. PC1 là hướng đơn vị làm phương sai của các hình chiếu lớn nhất \cite{hotelling33}. Khi $n\ge d$, phép phân rã giá trị kỳ dị (SVD) rút gọn cho $U,V$ có các cột trực chuẩn, kích thước lần lượt là $n\times d$ và $d\times d$. Các giá trị kỳ dị $\sigma_1\ge\cdots\ge\sigma_d\ge0$ nằm trên đường chéo của $\Sigma$.
+
+\begin{equation}\label{cx:4}
+X=U\Sigma V^T,\quad v_1\in\arg\max_{\lVert v\rVert_2=1}\frac{\lVert Xv\rVert_2^2}{n}.
+\end{equation}
+
+Viết vectơ đơn vị $v$ theo các cột của $V$, ta thấy $\lVert Xv\rVert_2^2$ là trung bình có trọng số của các $\sigma_j^2$. Trọng số là bình phương các hệ số của $v$ nên có tổng bằng 1. Chọn cột đầu $v_1$ sẽ cho giá trị lớn nhất. Gọi $u_{it}$ là phần tử hàng $i$ cột $t$ của $U$ và $\rho$ là hoán vị sắp tăng các hình chiếu $\alpha_i$.
+
+\begin{equation}\label{cx:5}
+\alpha_i=x_i^Tv_1=\sigma_1 u_{i1},\quad \alpha_{\rho(1)}\le\cdots\le\alpha_{\rho(n)}.
+\end{equation}
+
+Các điểm trùng hình chiếu giữ thứ tự ban đầu. Để tính bán kính $R$, ta lấy hệ số $r>0$ nhân với kích thước đặc trưng $m$ của dữ liệu. Đặt $q=\lceil n/2\rceil$ và ký hiệu $a_{[q]}$ là giá trị nhỏ thứ $q$ trong dãy $a$.
+
+\begin{equation}\label{cx:6}
+m_p=(|\alpha_i|)_{[q]},\quad m_n=\operatorname{median}_i\lVert x_i\rVert_2,\quad R=r m.
+\end{equation}
+
+Hai cách chọn $m$ trong \cite{chen_classix} lần lượt dùng độ lớn hình chiếu $m_p$ và trung vị khoảng cách đến tâm $m_n$. Nhóm dùng $m_n$ khi tái hiện. Nếu $m=0$, CLASSIX chỉ gom các điểm trùng và bỏ qua bước ghép.
+
+\subsection{Gom điểm và dừng sớm}
+
+Gọi $\ell$ là số nhóm và $G_a$ là tập chỉ số mẫu thuộc nhóm $a$. Điểm đầu tiên chưa có nhóm ở vị trí $s(a)$ trở thành tâm $z_a=x_{\rho(s(a))}$. Những điểm chưa được gán phía sau sẽ vào nhóm này nếu cách tâm không quá $R$. Vì $v_1$ có chuẩn bằng 1, ta có thể dùng bất đẳng thức Cauchy–Schwarz để so sánh hai khoảng cách.
+
+\begin{equation}\label{cx:7}
+|\alpha_i-\alpha_j|=|v_1^T(x_i-x_j)|\le\lVert x_i-x_j\rVert_2.
+\end{equation}
+
+Nếu khoảng cách \textbf{trên trục chiếu} đã vượt $R$, mọi điểm phía sau cũng nằm ngoài bán kính vì các hình chiếu đã được sắp tăng dần. Ta có thể dừng ở đây. Nếu chỉ có khoảng cách \textbf{trong không gian gốc} vượt $R$, ta bỏ qua điểm đó và xét tiếp. Khi chênh lệch hình chiếu đúng bằng $R$, ta vẫn phải kiểm tra.
+
+Hai điểm trong cùng nhóm có thể cách nhau đến $2R$. Riêng khoảng cách giữa hai điểm khởi đầu khác nhau luôn lớn hơn $R$ trong số học chính xác.
+
+\begin{equation}\label{cx:8}
+D_{ab}=\lVert z_a-z_b\rVert_2>R \quad (a\ne b).
+\end{equation}
+
+Giả sử $z_a$ được xét trước. Nếu $D_{ab}\le R$, theo \eqref{cx:7}, $z_b$ vẫn nằm trong phạm vi cần xét và sẽ vào nhóm $a$. Khi đó $z_b$ không thể trở thành điểm khởi đầu của một nhóm khác.
+
+\subsection{Ghép theo khoảng cách}
+
+Ở nhánh Distance, ta xem mỗi nhóm là một đỉnh của đồ thị. Hai đỉnh có cạnh nối nếu khoảng cách giữa hai điểm khởi đầu không vượt $\lambda R$, với $1\le\lambda\le2$. Ký hiệu $E_D$ là tập các cạnh này. Điều kiện $a<b$ giúp mỗi cặp chỉ xuất hiện một lần \cite[mục 3.3.1]{chen_classix}.
+
+\begin{equation}\label{cx:9}
+E_D=\{(a,b)\mid 1\le a<b\le\ell,\ D_{ab}\le\lambda R\}.
+\end{equation}
+
+Với $\lambda=1$, theo \eqref{cx:8} không có cạnh nào. Với $\lambda=2$, hai quả cầu vừa chạm nhau cũng có thể ghép. Nhóm thường dùng $\lambda=1{,}5$. Chẳng hạn, với $R=1$ và ba tâm ở 0, 1,5 và 3, hai tâm ngoài cùng vẫn nối được qua tâm ở giữa. Để bỏ các cặp ở xa, ta dùng lại \eqref{cx:7} với ngưỡng $\lambda R$.
+
+Mỗi thành phần liên thông tạo thành một cụm trước khi lọc. Nhóm dùng cấu trúc tập hợp rời (Union-Find) có nén đường đi. Chương trình chỉ lưu cạnh khi nối hai thành phần đang tách biệt, nên nếu còn $k_0$ thành phần thì đã lưu $\ell-k_0$ cạnh. Khi giữ nguyên các nhóm, tăng $\lambda$ chỉ có thể thêm cạnh. Tăng $r$ lại làm thay đổi cả tập điểm khởi đầu.
+
+\subsection{Ghép theo mật độ}
+
+Hai bến xe có thể ở gần nhau nhưng đoạn đường giữa hai bến lại vắng khách. Ở nhánh Density, CLASSIX đo mật độ tại phần giao của hai vùng quanh hai tâm. Gọi $B_a$ là quả cầu đóng bán kính $R$ quanh $z_a$ và $S_a$ là tập chỉ số của tất cả các mẫu nằm trong quả cầu này.
+
+\begin{equation}\label{cx:10}
+B_a=\{x:\lVert x-z_a\rVert_2\le R\},\quad S_a=\{i:x_i\in B_a\}.
+\end{equation}
+
+Giả sử một điểm nằm trong cả hai quả cầu. Ở bước gom, nó chỉ thuộc nhóm xét đến nó trước. Nếu lấy giao hai tập chỉ số nhóm $G_a$ và $G_b$, ta luôn được tập rỗng. Đó là lý do chương trình dùng cây tìm kiếm \texttt{cKDTree} để tìm lại \textbf{tất cả} các điểm quanh mỗi tâm, kể cả những điểm đã thuộc nhóm khác.
+
+Xét $R>0$ và $D_{ab}<2R$. Đặt $u=D_{ab}/(2R)$, gọi $V_d$ là thể tích một quả cầu và $f$ là phần thể tích mà hai quả cầu có chung, tính theo $V_d$. Khi cộng thể tích hai quả cầu, phần giao được tính hai lần nên thể tích hợp bằng $(2-f)V_d$. Ký hiệu $\Gamma$ là hàm Gamma.
+
+\begin{equation}\label{cx:11}
+V_d=\frac{\pi^{d/2}R^d}{\Gamma(d/2+1)},\quad f=\frac{\operatorname{vol}(B_a\cap B_b)}{V_d}.
+\end{equation}
+
+Tưởng tượng ta cắt vuông góc với đường nối hai tâm. Hai nửa phần giao là hai chỏm cầu đối xứng. Ở vị trí cách tâm một đoạn $tR$, lát cắt có bán kính $R\sqrt{1-t^2}$. Trong $d-1$ chiều, thể tích lát cắt tỉ lệ với bán kính lũy thừa $d-1$. Lấy thể tích một chỏm chia cho thể tích nửa quả cầu, các hệ số chung triệt tiêu \cite[mục 3.3.2]{chen_classix}, \cite{li11}.
+
+\begin{equation}\label{cx:12}
+\begin{aligned}f&=\frac{\int_u^1(1-t^2)^{(d-1)/2}\,dt}{\int_0^1(1-t^2)^{(d-1)/2}\,dt}\\&=I_{1-u^2}\left(\frac{d+1}{2},\frac{1}{2}\right).\end{aligned}
+\end{equation}
+
+Để kiểm tra các tham số trong \eqref{cx:12}, nhóm dùng định nghĩa hàm Beta không đầy đủ chính quy hóa $I_z(a,b)$. Ở đây $a,b>0$, $0\le z\le1$ và $w$ là biến tích phân.
+
+\begin{equation}\label{cx:13}
+I_z(a,b)=\frac{\int_0^z w^{a-1}(1-w)^{b-1}\,dw}{\int_0^1 w^{a-1}(1-w)^{b-1}\,dw}.
+\end{equation}
+
+Đổi biến $w=1-t^2$ trong \eqref{cx:12}, ta được số mũ của $w$ là $(d-1)/2$. So với $a-1$ trong \eqref{cx:13}, suy ra $a=(d+1)/2$. Trang 6 của bản arXiv v2 ghi $d/2+1$ tại vị trí này. Riêng đối số của hàm Gamma trong \eqref{cx:11} vẫn là $d/2+1$.
+
+\textbf{Thử ngay trên một trục số.} Hai đoạn thẳng dài $2R$ có tâm cách nhau $R$ sẽ chồng lên nhau đúng một nửa. Với $d=1$, \eqref{cx:12} cho 0,5, còn biểu thức Beta in trong bài cho khoảng 0,391. Nhóm dùng \eqref{cx:12} và kiểm tra thêm bằng tích phân số ở các chiều 1, 2, 3, 4, 7 và 13.
+
+Gọi $n_a,n_b$ là số điểm trong hai quả cầu và $n_I$ là số điểm chung. Khi đó, vùng hợp có $n_U=n_a+n_b-n_I$ điểm. Theo công thức (4) của bài báo, hai nhóm được ghép nếu mật độ vùng giao ít nhất bằng mật độ vùng hợp. Với $f>0$, nhân chéo rồi thay $n_U$ vào, ta được điều kiện \texttt{union}.
+
+\begin{equation}\label{cx:14}
+\frac{n_I}{fV_d}\ge\frac{n_U}{(2-f)V_d}\iff n_I\ge f\frac{n_a+n_b}{2}.
+\end{equation}
+
+Phiên bản 1.5.3 của tác giả lại so sánh với mật độ của quả cầu thưa hơn. Vì hai quả cầu có cùng thể tích, với quy tắc \texttt{min\_ball}, ta chỉ cần lấy số điểm ít hơn trong hai quả cầu nhân với $f$.
+
+\begin{equation}\label{cx:15}
+n_I\ge f\min(n_a,n_b).
+\end{equation}
+
+Vì giá trị nhỏ nhất không vượt quá trung bình, cặp nào thỏa \eqref{cx:14} cũng thỏa \eqref{cx:15} trong số học chính xác. Ta chỉ xét các tâm phía trước trong khoảng $2R$ trên PC1 rồi bỏ các cặp có $D_{ab}\ge2R$ hoặc không có mẫu chung.
+
+\begin{figure}[!t]
+\centering\includegraphics[width=\linewidth]{figures/03_flame_density_merging.pdf}
+\caption{Hai vùng quanh các điểm 201 và 211 trên Flame chỉ có chung điểm 202. Các con số bên cạnh mỗi điểm là chỉ số hàng trong dữ liệu.}\label{cx:flame}
+\end{figure}
+
+Hình~\ref{cx:flame} minh họa một cặp nhóm trong TN02. Với $r=0{,}2$ và $\tau=3$, ta có $R\approx0{,}9150$. Hai điểm khởi đầu nằm ở hàng 201 và 211, có tọa độ (8,35 | 27,35) và (9,05 | 26,60). Hai tâm cách nhau khoảng 1,0259.
+
+Đĩa thứ nhất có 2 điểm, đĩa thứ hai có 5 điểm và $f\approx0{,}325598$. Với \texttt{min\_ball}, một điểm chung đã vượt ngưỡng 0,6512 nên chương trình lưu cạnh (4, 9). Với \texttt{union}, ngưỡng là 1,1396, tức cần ít nhất hai điểm chung. Trong lần chạy này, hai nhóm cũng không nối được với nhau qua nhóm trung gian.
+
+Trên Flame, đổi từ \texttt{union} sang \texttt{min\_ball} làm số cụm giảm từ 4 xuống 2. Chỉ số Rand hiệu chỉnh (ARI) tăng từ 0,7072 lên 0,9667. ARI đo mức đồng thuận giữa hai cách chia cụm sau khi hiệu chỉnh yếu tố ngẫu nhiên. Kết quả chung còn phụ thuộc các cạnh khác và bước gán lại.
+
+\subsection{Xử lý cụm nhỏ và dự đoán nhãn}
+
+Sau khi ghép, ta cộng số mẫu của các nhóm trong từng thành phần liên thông. Gọi $H_h$ là tập chỉ số nhóm thuộc thành phần $h$, $M_h$ là số mẫu của thành phần đó và $h(a)$ là thành phần chứa nhóm $a$. Với ngưỡng $\tau$ (\texttt{min\_pts}), ta lập tập $L$ gồm các nhóm thuộc những thành phần đủ lớn.
+
+\begin{equation}\label{cx:16}
+M_h=\sum_{a\in H_h}|G_a|,\quad L=\{a\mid M_{h(a)}\ge\tau\}.
+\end{equation}
+
+DBSCAN đếm điểm quanh từng mẫu để xác định điểm lõi. CLASSIX lại so sánh $\tau$ với số mẫu của cả cụm sau ghép. Nếu cụm quá nhỏ, ta có thể giữ nhãn nhiễu $-1$ hoặc gán lại từng nhóm $a\notin L$ cho cụm có tâm nhóm gần nhất. Với $L$ khác rỗng, gọi $b^*(a)$ là nhóm đích và $q_b$ là nhãn cụm của nhóm $b$ sau khi đánh số lại.
+
+\begin{equation}\label{cx:17}
+b^*(a)\in\arg\min_{b\in L}\lVert z_a-z_b\rVert_2^2,\quad\widehat y_i=q_{b^*(a)}\quad(i\in G_a).
+\end{equation}
+
+Hai nhóm từng ở chung một cụm nhỏ có thể được chuyển đến hai cụm khác nhau. Nếu có nhiều đích cách đều, chương trình chọn đích có chỉ số nhỏ nhất. Nếu $L$ rỗng, mọi mẫu vẫn là nhiễu. Nếu có nhóm đủ lớn, thuật toán vẫn gán lại dù nhóm đó ở rất xa.
+
+Chương trình đưa nhãn ở vị trí $t$ về hàng $\rho(t)$ để khớp với thứ tự ban đầu.
+
+Với mẫu mới $p$, trước hết ta áp dụng cùng cách tiền xử lý rồi trừ đi trung bình của tập huấn luyện. Tiếp theo, ta tìm điểm khởi đầu gần nhất trong \textbf{tất cả các nhóm}. Ký hiệu $q_a^*$ là nhãn cuối của nhóm $a$, kể cả trường hợp nhãn này bằng $-1$.
+
+\begin{equation}\label{cx:18}
+a^*(p)\in\arg\min_{1\le a\le\ell}\lVert (p-\mu)-z_a\rVert_2^2,\quad \widehat y(p)=q^*_{a^*(p)}.
+\end{equation}
+
+Hàm \texttt{predict} không tạo nhóm mới. Lúc gom, điểm thuộc nhóm đầu tiên có thể nhận nó. Lúc dự đoán, điểm lấy nhãn của tâm gần nhất. Vì thế, ngay cả khi đưa lại tập huấn luyện vào \texttt{predict}, kết quả vẫn có thể khác \texttt{labels\_}.
+
+\section{Cơ sở lý thuyết và độ phức tạp}
+
+\subsection{Khoảng cách trên PC1 khác khoảng cách thật bao nhiêu?}
+
+Giả sử $n\ge d\ge2$ và dữ liệu đã được trừ trung bình. Với hai vectơ đơn vị chuẩn khác nhau $e_i,e_j$ trong $\mathbb R^n$, đặt $w=e_i-e_j$. Phép nhân $X^Tw$ cho hiệu của hai mẫu $x_i-x_j$, còn $\lVert w\rVert_2^2=2$. Khi biểu diễn hiệu này theo các cột trực chuẩn của $V$ trong \eqref{cx:4}, ta có thể cộng bình phương các thành phần theo từng trục.
+
+\begin{equation}\label{cx:19}
+\lVert x_i-x_j\rVert_2^2=|\alpha_i-\alpha_j|^2+\sum_{t=2}^{d}\sigma_t^2(u_{it}-u_{jt})^2.
+\end{equation}
+
+Số hạng đầu là bình phương khoảng cách trên PC1. Để tìm cận trên cho phần còn lại, ta thay từng $\sigma_t$ với $t\ge2$ bằng $\sigma_2$. Vì các cột của $U$ trực chuẩn, phép chiếu không làm tăng độ dài của $w$.
+
+\begin{equation}\label{cx:20}
+\sum_{t=2}^{d}\sigma_t^2(u_{it}-u_{jt})^2\le\sigma_2^2\lVert U^Tw\rVert_2^2\le 2\sigma_2^2.
+\end{equation}
+
+Đặt $\Delta_{ij}=|\alpha_i-\alpha_j|$. Thay \eqref{cx:20} vào \eqref{cx:19} và lưu ý rằng tổng các số hạng bình phương luôn không âm, ta thu được công thức (5) trong bài báo \cite{chen_classix}.
+
+\begin{equation}\label{cx:21}
+\Delta_{ij}^2\le\lVert x_i-x_j\rVert_2^2\le\Delta_{ij}^2+2\sigma_2^2.
+\end{equation}
+
+Khi $\sigma_2=0$, hai cận trùng nhau. Nếu $2\sigma_2^2>R^2$, chỉ dựa vào cận trên thì ngay cả hai điểm trùng hình chiếu cũng chưa chắc cách nhau trong phạm vi $R$.
+
+Điều kiện dừng sớm đúng với mọi hướng đơn vị. PC1 được chọn vì nó làm các hình chiếu trải rộng nhất theo tiêu chí phương sai. Từ đó chưa thể kết luận rằng PC1 luôn giúp đo ít cặp nhất hoặc cho kết quả phân cụm tốt nhất.
+
+\subsection{Hiệu quả của bước lọc trên dữ liệu Gaussian}
+
+Theo mục 4.2 của \cite{chen_classix}, xét một điểm ngẫu nhiên $Z$ có $d\ge2$ tọa độ độc lập. Tọa độ $Z_1$ có phân phối chuẩn tắc. Các tọa độ còn lại có phân phối chuẩn với trung bình 0 và độ lệch chuẩn $0<s<1$. Dữ liệu trải rộng nhất theo trục thứ nhất nên khi số mẫu đủ lớn, hướng PC1 gần trùng với trục này nhưng có thể ngược chiều. Ta chọn tâm cố định $z=(c,0,\ldots,0)^T$ và bán kính $R>0$.
+
+Trước hết, điểm cần có tọa độ $Z_1$ nằm trong đoạn từ $c-R$ đến $c+R$. Gọi $P_1$ là xác suất thỏa điều kiện này, $\phi$ là hàm mật độ chuẩn tắc và $t$ là giá trị của $Z_1$.
+
+\begin{equation}\label{cx:22}
+P_1=\int_{c-R}^{c+R}\phi(t)\,dt,\quad \phi(t)=\frac{e^{-t^2/2}}{\sqrt{2\pi}}.
+\end{equation}
+
+Khi $Z_1=t$, riêng trục đầu đã đóng góp $(t-c)^2$ vào bình phương khoảng cách. Để điểm nằm trong quả cầu, tổng bình phương trên các trục còn lại phải không vượt quá $R^2-(t-c)^2$. Chia mỗi tọa độ còn lại cho $s$ rồi cộng bình phương, ta được biến có phân phối chi bình phương với $d-1$ bậc tự do. Gọi $F_{d-1}$ là hàm phân phối tích lũy của biến đó và $P_2$ là xác suất điểm nằm trong quả cầu.
+
+\begin{equation}\label{cx:23}
+P_2=\int_{c-R}^{c+R}\phi(t) F_{d-1}\left(\frac{R^2-(t-c)^2}{s^2}\right)dt.
+\end{equation}
+
+Mọi điểm trong quả cầu đều qua được bước lọc. Vì vậy, nếu chỉ xét những điểm đã qua bước này, xác suất một điểm nằm trong quả cầu bằng tỷ số sau.
+
+\begin{equation}\label{cx:24}
+P=\Pr(\lVert Z-z\rVert_2\le R\mid |Z_1-c|\le R)=\frac{P_2}{P_1}.
+\end{equation}
+
+Với $c,R$ cố định, tăng $s$ làm đối số của $F_{d-1}$ giảm. Tăng $d$ cũng khiến điều kiện khó thỏa hơn vì tổng bình phương có thêm các số hạng không âm. Trong cả hai trường hợp, $P_1$ giữ nguyên còn $P_2$ không tăng.
+
+Nếu giữ $c,s,d$ cố định và cho $R$ tăng đến vô hạn, cả dải chiếu và quả cầu đều mở rộng dần đến toàn bộ không gian. Theo tính liên tục từ dưới của xác suất, $P_1$ và $P_2$ đều tiến tới 1 nên tỷ số của chúng cũng tiến tới 1. Tuy nhiên, bán kính quá lớn còn có thể đưa các điểm khác lớp vào chung một nhóm.
+
+Chẳng hạn, với $c=0{,}6$, $s=0{,}3$ và $R=0{,}5$, nhóm tính được $P$ bằng 78,22\% ở hai chiều và 1,20\% ở mười chiều. Mô hình xét cả hai phía quanh một tâm cố định, trong khi CLASSIX chỉ xét các điểm chưa có nhóm ở phía trước. Do đó, hai tỷ lệ này không cho biết mức tăng tốc của chương trình.
+
+\subsection{Thời gian và bộ nhớ}
+
+Khi gom, gọi $W$ là tổng số vị trí chương trình quét để xem điểm nào đã có nhóm, còn $A$ là số cặp thực sự cần tính khoảng cách. Khi ghép, $M$ là số cặp tâm được đo, $B=\sum_a|S_a|$ là tổng số phần tử trong các danh sách láng giềng và $Q$ là số cặp cần xét giao hai tập. Khi gán lại, $g$ nhóm cần chuyển có thể chọn trong $l$ nhóm đích.
+
+Với $n\ge d$, SVD rút gọn cần $O(nd^2)$ và sắp xếp cần $O(n\log n)$. Chương trình tìm vị trí dừng bằng tìm kiếm nhị phân, quét nhãn rồi đo khoảng cách. Tổng chi phí gom là $O(n+\ell\log n+W+dA)$. Khi ghép, việc lọc và đo khoảng cách cần $O(\ell\log\ell+dM)$, chưa tính thao tác hợp các thành phần. Nếu đã có đồ thị với tập cạnh $E$, ta có thể tìm các thành phần liên thông trong $O(\ell+|E|)$. Gán lại cần $O(dgl)$ và dự đoán một mẫu mới cần $O(\ell d)$.
+
+Distance cần $O(nd+d^2)$ bộ nhớ, kể cả các ma trận. Density cần thêm $O(B)$ cho danh sách láng giềng, với $B\le n\ell$. Nếu cây tìm kiếm không loại được điểm nào, truy vấn cho mọi tâm có thể mất $O(n\ell d)$. Mỗi phép giao hai tập băm duyệt tập nhỏ hơn và tra từng phần tử trong tập kia. Với thời gian tra trung bình hằng số, tổng chi phí trung bình có cận trên $O(Qn)$, chưa kể hàm Beta.
+
+Để so sánh, K-Means với $T$ vòng Lloyd và $k$ tâm cần $O(Tnkd)$ thời gian và $O(nd+kd+n)$ bộ nhớ khi gán lần lượt. DBSCAN xét mọi cặp có thể mất $O(n^2d)$. Nếu truy vấn lần lượt với chỉ mục có kích thước tuyến tính, bộ nhớ là $O(nd+n)$. Lưu sẵn mọi lân cận có thể cần thêm $O(n^2)$ \cite{chen_classix}, \cite{dbscan96}.
+
+Với CLASSIX, khi nhiều điểm qua bước lọc nhưng ít điểm được nhận, số cặp cần xét vẫn có thể tăng theo bình phương số mẫu.
+
+Hai tác giả đo mười lần liên tiếp trên một luồng và ghi nhận thời gian tăng gần tuyến tính ở một số cấu hình \cite[mục 5.1]{chen_classix}. Nhóm lưu thời gian của một lần huấn luyện và đếm riêng số truy vấn cây. Muốn so sánh tốc độ giữa các thư viện, nhóm cần chạy lặp lại trên cùng máy, dùng cùng số luồng và thống nhất những bước được tính giờ \cite{kriegel17}.
+
+\section{Nhận xét của nhóm}
+Các ví dụ Breast Cancer trong phần này dùng lưới bổ sung 228 cấu hình và tiêu chí Silhouette có ràng buộc. Phần thực nghiệm báo cáo riêng lưới chính 834 cấu hình với điểm chọn có phạt nhiễu. Các đỉnh ARI theo hệ số ghép chỉ dùng để phân tích sau khi có nhãn.
+
+\subsection{Ba điểm mạnh qua các thực nghiệm}
+
+\textbf{Giảm số lần tính khoảng cách.} Nhóm giữ nguyên thứ tự PC1 và bán kính rồi thử bỏ điều kiện dừng sớm. Khi lập nhóm $a$, ta loại chính điểm khởi đầu và những mẫu đã thuộc các nhóm trước. Tổng số lần tính khoảng cách khi duyệt hết là
+
+\begin{equation}\label{cx:25}
+A_{\rm full}=\sum_{a=1}^{\ell}\left(n-1-\sum_{b<a}|G_b|\right).
+\end{equation}
+
+Trên chín bộ dữ liệu của TN01 và TN02, cả hai cách đều cho cùng nhãn nhóm với cấu hình Distance. Khi dừng sớm, số lần tính khoảng cách ở bước gom giảm từ 13.673 xuống 4.823 trên Wine (64,73\%) và từ 35.591 xuống 1.773 trên Compound (95,02\%).
+
+\textbf{Nhận ra cụm có dạng cong.} Trên Spiral, các đoạn ngắn nối tiếp nhau tạo thành cả một nhánh xoắn ốc. Density đạt ARI bằng 1 và Distance đạt 0,9710. Trên Jain, cả hai đều đạt 1. DBSCAN cũng đạt 1 trên Spiral, nên từ kết quả này nhóm chỉ có thể nói rằng CLASSIX nhận ra được dạng cụm cong ở các cấu hình đã thử.
+
+\textbf{Giải thích kết quả.} Trên Iris, khi ghép theo mật độ, đường đi $0\to3\to1$ cho thấy nhóm 3 nối nhóm 0 với nhóm 1. Ba điểm khởi đầu nằm ở các hàng 22, 47 và 13, đại diện cho ba nhóm có 3, 12 và 5 mẫu. Riêng nhóm 2 và 4 có cùng nhãn nhưng không có đường đi trong các cạnh đã lưu. Kiểm tra bước xử lý ngoại lai, nhóm thấy các mẫu của nhóm 2 đã được gán lại vào cụm của nhóm 4.
+
+\subsection{Ảnh hưởng của chiều duyệt}
+
+Theo mục 3.1 của \cite{chen_classix}, chiều duyệt không quan trọng. Nhóm thấy điều này đúng với khoảng cách trên trục chiếu, nhưng thứ tự xét điểm vẫn có thể làm thay đổi kết quả.
+
+Đặt A ở 0, B ở 1 và C ở 2. Sau khi trừ trung bình, tọa độ lần lượt là $-$1, 0, 1. Cả hai cách tính $m$ đều cho 1. Chọn $r=1$, $\lambda=1{,}5$ và $\tau=1$. Hai tâm A và C cách nhau 2, vượt ngưỡng ghép 1,5.
+
+Xét A trước thì A và B cùng nhóm. Xét C trước thì B lại thuộc nhóm của C. Không cụm nào bị loại. Việc đổi tên cụm cũng không thể làm hai kết quả trùng nhau, vì quan hệ giữa A và B đã thay đổi. ARI giữa hai cách chia bằng $-$0,5 \cite{hubert85}.
+
+Bảng~\ref{cx:sign} so sánh hai cách chọn dấu PC1. Cách thứ nhất chọn dấu để hệ số có trị tuyệt đối lớn nhất dương. Cách thứ hai đảo thêm một lần nếu hình chiếu của mẫu đầu dương. Với cách thứ hai, ARI tăng trên Flame nhưng giảm trên Breast Cancer. Vì vậy, nhóm đề xuất công bố quy ước trước khi xem nhãn thật và báo cáo độ ổn định theo cả hai chiều.
+
+\begin{table}[!t]
+\centering
+\caption{ARI khi đổi dấu PC1 trong TN01, TN02 và TN04. Nhóm dùng cách thứ hai khi tái hiện kết quả.}
+\label{cx:sign}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Dữ liệu và cách ghép & Theo hệ số & Theo mẫu đầu \\
+\midrule
+Iris, Density & 0,8340 & 0,8340 \\
+Seeds, Distance & 0,4547 & 0,6952 \\
+Flame, Density & 0,0000 & 0,9667 \\
+Breast Cancer, Density (union) & 0,7356 & 0,5663 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phạm vi tái hiện và cách chuẩn hóa dữ liệu}
+
+Trong TN01 và TN02, nhóm đối chiếu ba phương pháp trên chín bộ dữ liệu. Mỗi phương pháp có bốn chỉ số gồm ARI, thông tin tương hỗ hiệu chỉnh (AMI), chỉ số Fowlkes–Mallows (FMI) và V-Measure (VM). Cả 108 giá trị đều khớp khi làm tròn đến hai chữ số thập phân, gồm 72 giá trị của CLASSIX và 36 của DBSCAN. Khi so trực tiếp với nhãn lưu từ bản của tác giả, cả 18 cấu hình CLASSIX đều có ARI bằng 1.
+
+ARI bằng 1 ở đây cho biết hai chương trình chia cụm giống nhau. Cả hai vẫn có thể khác nhãn thật. Nhóm dùng tham số cố định và chỉ đối chiếu một phần Bảng 2 và Bảng 5 của \cite{chen_classix}.
+
+Mục 5.4 của \cite{chen_classix} mô tả chuẩn hóa từng cột nhưng bản chạy tham khảo dùng tọa độ gốc cho CLASSIX. Khi thử chuẩn hóa Flame bằng độ lệch chuẩn mẫu, giữ nguyên $r$ và \texttt{min\_ball}, nhóm thấy ARI giảm từ 0,9667 xuống 0. Đổi thang đo có thể làm thay đổi cả PC1 lẫn bán kính thực $R$. Muốn biết cách nào tốt hơn sau khi điều chỉnh, cần thử cùng số cấu hình và dùng cùng tiêu chí chọn tham số.
+
+\subsection{Điểm đại diện và cách xử lý các cụm nhỏ}
+
+Trong TN03, nhóm giữ nguyên cách gom điểm, các tham số $R,\lambda,\tau$ và cách xử lý nhiễu. Ở bước ghép theo khoảng cách, nhóm thử dùng trọng tâm $\mu_a$ thay cho điểm khởi đầu $z_a$. Vì trọng tâm có thể lệch khỏi $z_a$, ta phải tính lại hình chiếu $\beta_a$ rồi sắp xếp lại các trọng tâm trước khi áp dụng điều kiện dừng sớm.
+
+\begin{equation}\label{cx:26}
+\mu_a=\frac{1}{|G_a|}\sum_{i\in G_a}x_i,\quad \beta_a=v_1^T\mu_a,\quad \lVert\mu_a-z_a\rVert_2\le R.
+\end{equation}
+
+Điểm khởi đầu là \textbf{tâm của quả cầu} dùng để gom nhóm. Theo chiều duyệt, nó có hình chiếu nhỏ nhất trong nhóm, có thể bằng hình chiếu của điểm khác. Quả cầu là tập lồi nên trọng tâm vẫn nằm trong quả cầu đó. Tuy nhiên, hai trọng tâm có thể gần nhau hơn $R$, dù hai điểm khởi đầu thỏa \eqref{cx:8}.
+
+Ở $\lambda=1{,}5$, dùng trọng tâm làm ARI giảm trên cả chín bộ. Trên Flame, số cạnh tăng từ 126 lên 129 và hai cụm nhập thành một. Trên Spiral, số cạnh tăng từ 63 lên 64 nhưng số cụm lại tăng từ 3 lên 6. Đối chiếu từng cạnh, nhóm thấy 4 trong 21 cạnh mới trên Flame nối các thành phần trước đó tách rời. Trên Spiral, sau khi bỏ 3 cạnh cũ và thêm 4 cạnh mới, hai đầu của mỗi cạnh bị mất vẫn nằm ở hai thành phần riêng. Vì vậy, số cạnh tăng nhưng các đoạn xoắn ốc vẫn bị tách ra.
+
+Khi thử 11 mức $\lambda$ từ 1 đến 2, nhóm so sánh mức ARI cao nhất của hai cách chọn đại diện. Dùng trọng tâm cho kết quả tốt hơn trên năm bộ, ngang nhau trên một bộ và kém hơn trên ba bộ. Riêng Spiral, chỉ cần tăng $\lambda$ từ 1,5 lên 1,6 thì ARI đạt 1. Nhóm chỉ xác định được mức tốt nhất sau khi xem nhãn thật.
+
+Khi chuyển từ giữ nhiễu sang gán lại, ARI của Distance tăng từ 0,0181 lên 0,6952 trên Seeds nhưng giảm từ 0,9261 xuống 0,8209 trên Compound. Trên Breast Cancer, 359/569 mẫu nhận nhãn qua bước gán lại. Vì vậy, cần xem riêng bước này trước khi đánh giá chất lượng ghép cụm.
+
+Trên Compound với Density, nhóm từng nghi ngờ hai lớp bị nối nhầm qua một chuỗi nhóm nhỏ. Thực tế, trước khi lọc, mỗi điểm trong 50 điểm lớp 1 nằm ở một thành phần riêng. Với $\tau=6$, cả lớp bị đánh dấu nhiễu. Sau khi gán lại, 47 điểm mới vào cùng cụm với 92 điểm lớp 2 và ARI giảm từ 0,9312 xuống 0,8458. Cách tính ARI coi các mẫu mang nhãn $-1$ là cùng một nhóm, nên điểm số trước khi gán lại cũng phản ánh việc cả lớp 1 cùng mang nhãn nhiễu.
+
+\subsection{Ảnh hưởng của số chiều và cách đánh giá}
+
+Trên Breast Cancer, với $r=0{,}45$ và $\tau=5$, nhóm đếm được 220 cặp tâm có phần giao với thể tích dương và ít nhất một mẫu chung. Giá trị $f$ lớn nhất chỉ là 0,002981. Với tỷ lệ nhỏ như vậy, một mẫu chung có thể đã đủ vượt cả hai ngưỡng \eqref{cx:14} và \eqref{cx:15}. Hai quy tắc cho cùng kết quả với ARI bằng 0,5663. Điều này phù hợp với lưu ý ở mục 3.3.2 của \cite{chen_classix}, nhưng chỉ một bộ dữ liệu chưa đủ để tách ảnh hưởng của số chiều khỏi bán kính và phân bố mẫu.
+
+Trên Pathbased, DBSCAN đánh dấu 134/300 điểm là nhiễu. Độ chính xác phân cụm (ACC) ghép một-một nhãn dự đoán với lớp thật để tối đa hóa số điểm đúng rồi chia cho tổng số mẫu. Nếu cho phép ghép nhãn nhiễu, ACC đạt 0,9133. Nếu coi mọi mẫu nhiễu là sai, ACC chỉ còn 0,5500 với độ phủ 55,33\%. CLASSIX Density đạt 0,8733 theo cả hai cách. Như vậy, chỉ riêng quy ước chấm nhiễu đã có thể đảo thứ hạng.
+
+Trong TN04, Silhouette so sánh khoảng cách trung bình trong cụm với khoảng cách trung bình đến cụm khác gần nhất. Với Distance, cấu hình tối đa hóa Silhouette tách riêng 14 mẫu và đạt 0,452 nhưng ARI chỉ bằng 0,036. Khi yêu cầu mỗi cụm có ít nhất 29 mẫu và độ phủ từ 80\%, Silhouette giảm còn 0,334 trong khi ARI tăng lên 0,699.
+
+\subsection{Giả định và hướng phát triển}
+
+Trở lại ví dụ đón xe, hai bến ở hai bờ sông có thể ở gần nhau theo đường thẳng nhưng lại cách xa nhau nếu đi bằng xe. Một bán kính chung cũng khó phù hợp với cả trung tâm đông khách và vùng ngoại ô. Hơn nữa, một cụm nhỏ có thể là bến mới mở. Từ các trường hợp trên, nhóm đề xuất hai hướng nghiên cứu.
+
+\textbf{Kiểm tra độ ổn định.} Nhóm muốn biết các điểm nằm trong nhiều quả cầu có dễ đổi cụm như điểm B hay không. Có thể giữ nguyên dữ liệu và tham số rồi đảo chiều PC1. Sau đó, cố định hướng trục và xáo trộn thứ tự hàng để xét riêng các hình chiếu bằng nhau. Sau khi trả nhãn về đúng hàng, ta so sánh ARI giữa các lần chạy, tỷ lệ cặp đổi quan hệ cùng cụm và thời gian tính toán.
+
+\textbf{Giới hạn khoảng cách khi gán lại.} Với $R>0$, nhóm đề xuất chỉ áp dụng \eqref{cx:17} khi khoảng cách tới tâm đích chia cho $R$ không vượt một ngưỡng đặt trước. Trên Seeds, Compound và Breast Cancer, có thể giữ nguyên kết quả ghép rồi so sánh với hai cách cũ. Các tiêu chí cần theo dõi gồm độ phủ, ACC khi tính nhiễu là sai, ARI và tỷ lệ giữ được nhóm hiếm.
+
+\endgroup

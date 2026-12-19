@@ -6,6 +6,8 @@
 
 # Tệp tạm và môi trường Python
 /.tmp/
+/results/*/rerun/
+/results/*/notebook/
 .venv/
 venv/
 __pycache__/

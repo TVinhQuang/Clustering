@@ -70,6 +70,9 @@ def generate(directory, settings, params, seed, hashes, loader, subfolder):
 
 if __name__ == "__main__":
     result = run_reference(ROOT / "classix-master")
-    SNAPSHOT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
+    from .outputs import result_dir
+    target = result_dir(ROOT / "results/01_real_datasets") / SNAPSHOT.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                         encoding="utf-8")
-    print(f"Đã lưu nhãn đối chiếu {result['version']} ở {SNAPSHOT}")
+    print(f"Đã lưu nhãn đối chiếu {result['version']} ở {target}")

@@ -22,16 +22,16 @@ class CLASSIX:
     density_rule='union' theo công thức (4), 'min_ball' theo ngưỡng
     mật độ của quả cầu thưa hơn để đối chiếu với phiên bản 1.5.3.
     method nhận 'distance' hoặc 'density'. scale thuộc [1, 2] và chỉ
-    điều chỉnh ngưỡng ghép theo khoảng cách. representative chọn 'start'
-    (mặc định theo bài báo) hoặc 'centroid' (trọng tâm nhóm, cho thí nghiệm
-    ablation khi method='distance'). Các cụm nhỏ hơn min_pts
+    điều chỉnh ngưỡng ghép theo khoảng cách. representative='centroid'
+    chỉ thay đại diện lúc ghép Distance. Gán lại và predict vẫn dùng
+    điểm mở như cấu hình mặc định 'start'. Các cụm nhỏ hơn min_pts
     được gán -1 ('noise') hoặc chuyển nhóm sang cụm lớn ('reassign').
     """
 
     def __init__(self, radius=0.5, *, method="distance", scale=1.5,
                  min_pts=1, outliers="noise", extent="projection",
-                 pc1_sign="largest_loading", density_rule="union",
-                 representative="start"):
+                 pc1_sign="largest_loading", density_rule="union", representative="start"):
+        """Lưu cấu hình gom, ghép và nhiễu. Kiểm tra điều kiện trên dữ liệu khi gọi fit."""
         self.radius = radius
         self.method = method
         self.scale = scale
@@ -67,8 +67,7 @@ class CLASSIX:
         aggregated = perf_counter()
         trace = MergeTrace()
         merged = merge_groups(data, groups.starts, R, self.method, self.scale, trace,
-                              density_rule=self.density_rule,
-                              representative=self.representative,
+                              density_rule=self.density_rule, representative=self.representative,
                               group_labels=groups.labels)
         linked = perf_counter()
         transfers = []

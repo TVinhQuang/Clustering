@@ -1,0 +1,1191 @@
+{
+  "experiment": "experiment-04-stability",
+  "source_commit": "a0d30885fa3ca34136614eb2bb890927f087da8f",
+  "parent_run": "tdpth9rx",
+  "parent_url": "https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/tdpth9rx",
+  "python": "3.12.14",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.7.2",
+    "matplotlib": "3.11.2",
+    "threadpoolctl": "3.8.0"
+  },
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035
+  ],
+  "dataset": "WDBC",
+  "sha256": {
+    "wdbc.data": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a",
+    "WDBC.csv": "ae64e5b7766be9401e88c4d2e35945964704ef24276119bf78546ec9847361b2",
+    "WDBC_labels.csv": "876367de31bb18b36015d31e87fd83f020b10547be713312ee3a2b0c259e8629"
+  },
+  "features": 30,
+  "split": "stratified B=0 M=1, train 455, test 114, train indices int64 little-endian",
+  "scale": "Z-score train only, ddof=0",
+  "methods": [
+    "distance",
+    "density_union"
+  ],
+  "grid": {
+    "distance": [
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.2,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.225,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.25,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.275,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.3,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.325,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.35,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.375,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.4,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.425,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.45,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.475,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.5,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.525,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.55,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.575,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 5,
+        "radius": 0.6,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.2,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.225,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.25,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.275,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.3,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.325,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.35,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.375,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.4,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.425,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.45,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.475,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.5,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.525,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.55,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.575,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 10,
+        "radius": 0.6,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.2,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.225,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.25,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.275,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.3,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.325,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.35,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.375,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.4,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.425,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.45,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.475,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.5,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.525,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.55,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.575,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "distance",
+        "min_pts": 15,
+        "radius": 0.6,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      }
+    ],
+    "density_union": [
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.3,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.325,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.35,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.375,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.4,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.425,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.45,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.475,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.5,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.525,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.55,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.575,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.6,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.625,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.65,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.675,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.7,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.725,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.75,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.775,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 5,
+        "radius": 0.8,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.3,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.325,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.35,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.375,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.4,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.425,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.45,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.475,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.5,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.525,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.55,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.575,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.6,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.625,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.65,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.675,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.7,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.725,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.75,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.775,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 10,
+        "radius": 0.8,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.3,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.325,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.35,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.375,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.4,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.425,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.45,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.475,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.5,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.525,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.55,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.575,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.6,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.625,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.65,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.675,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.7,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.725,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.75,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.775,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      },
+      {
+        "method": "density",
+        "min_pts": 15,
+        "radius": 0.8,
+        "scale": 1.5,
+        "density_rule": "union",
+        "extent": "median_norm",
+        "pc1_sign": "first_nonpositive",
+        "outliers": "reassign"
+      }
+    ]
+  },
+  "selection": "train only, k>=2, smallest>=max(10,ceil(.05*n_train)), max finite silhouette, first on ties, no fallback",
+  "prediction": "refit on train, nearest starting point via CLASSIX.predict",
+  "scoring": "all rows, Hungarian per split, sorted cluster sizes exclude -1",
+  "statistics": "valid runs, sample std ddof=1, paired test ARI, exact ties",
+  "missing": "no_valid_train: retain rows, empty metrics"
+}

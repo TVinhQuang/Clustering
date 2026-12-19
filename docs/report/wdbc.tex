@@ -1,0 +1,184 @@
+\section{TN04. Chọn tham số trên dữ liệu mới}\label{sec:new}
+
+\subsection{Dữ liệu Wisconsin và câu hỏi đánh giá}
+
+Ba thực nghiệm trước đã có cấu hình để đối chiếu. Khi chỉ có ma trận đặc trưng, nhóm cần một quy tắc để quyết định bán kính, độ phủ tối thiểu và mức độ phân mảnh chấp nhận được. Nhóm dùng Breast Cancer Wisconsin (Diagnostic), viết tắt WDBC, từ UCI \cite{wdbc}. Bộ dữ liệu này không nằm trong các thực nghiệm của bài báo. Mỗi hàng mô tả các đặc trưng hình học và kết cấu của nhân tế bào trong một mẫu ảnh.
+
+Sau khi bỏ ID và tách nhãn, ma trận có 569 hàng, 30 cột số, không thiếu giá trị và không có hai hàng đặc trưng trùng nhau. Mỗi đặc trưng được chuẩn hóa bằng độ lệch chuẩn tổng thể. Trong 435 cặp cột có 21 cặp có hệ số tương quan tuyệt đối ít nhất 0,9. Riêng bán kính trung bình và chu vi trung bình có tương quan khoảng 0,9979. Khoảng cách Euclid sau chuẩn hóa vẫn có thể tính nhiều lần ảnh hưởng của kích thước. PC1 giải thích 44,27\% phương sai, hai thành phần đầu giải thích 63,24\%. Tất cả các lần phân cụm đều dùng đủ 30 chiều.
+
+Nhóm phân biệt ba câu hỏi. Thứ nhất, điều gì xảy ra nếu chọn cấu hình từ đặc trưng theo quy tắc đã định? Thứ hai, kết quả nhạy tới đâu với yêu cầu về cỡ cụm nhỏ nhất? Thứ ba, khi thay lưới và chọn lại trên từng tập huấn luyện, thứ hạng hai luật ghép có ổn định không? Chỉ câu hỏi thứ nhất xác định bảng chính.
+
+\subsection{Giao thức chính với 834 cấu hình}
+
+Với mỗi mẫu, gọi $d_j$ là khoảng cách đến láng giềng thứ $j$ kể cả chính mẫu đó. Nhóm thử sáu ngưỡng số mẫu 2, 3, 5, 10, 20 và 30. DBSCAN dùng từng ngưỡng làm MinPts và chọn $\varepsilon$ từ 37 phân vị của $d_j$, từ 0,05 đến 0,95 với bước 0,025. Sáu ngưỡng tạo ra 222 cấu hình.
+
+CLASSIX dùng các ngưỡng trên làm $m_0$. Bán kính thực $R$ bằng trung vị của $d_5$ (2,5525) nhân với một trong 17 hệ số từ 0,5 đến 2,5, bước 0,125. Đổi về tham số $r$ theo \eqref{cx:6}. Distance dùng năm hệ số ghép 1,1, 1,25, 1,5, 1,75 và 2, cho 510 cấu hình. Density dùng \texttt{union} và chỉ xét các tâm có khoảng cách dưới $2R$, cho 102 cấu hình. Hai nhánh gán lại cụm nhỏ.
+
+Với mẫu $i$ thuộc một cụm hợp lệ, $a_i$ là khoảng cách trung bình tới các mẫu khác cùng cụm và $b_i$ là giá trị nhỏ nhất trong các khoảng cách trung bình từ $i$ tới từng cụm khác. Trên tập $U$ gồm $h$ mẫu không nhiễu, điểm Silhouette trung bình $S$ được tính theo \cite{sil}. Đặt $s_i=0$ nếu cụm chỉ có một mẫu hoặc mẫu số bằng không.
+\begin{equation}\label{eq:sil}
+s_i=\frac{b_i-a_i}{\max(a_i,b_i)},\qquad
+S=\frac{1}{h}\sum_{i\in U}s_i .
+\end{equation}
+
+Khi chỉ giữ lõi dày đặc, một thuật toán có thể đạt $S$ cao bằng cách loại nhiều mẫu khó. Nhóm gán điểm $-1$ cho mỗi mẫu nhiễu khi chọn cấu hình. Điểm chọn $J$ và các điều kiện hợp lệ được xác định trước khi mở nhãn.
+\begin{equation}\label{eq:objective}
+\begin{aligned}
+J&=\frac{hS-(n-h)}{n}=c(S+1)-1,\\
+c&\ge0{,}5,\quad 2\le k<h,\quad k\le\lfloor\sqrt h\rfloor .
+\end{aligned}
+\end{equation}
+Trần số cụm hạn chế phân mảnh. Điều kiện này không ấn định số lớp. Với từng phương pháp, chọn $J$ hữu hạn lớn nhất, ưu tiên độ phủ cao hơn rồi thứ tự quét nếu bằng nhau sau khi làm tròn 12 chữ số thập phân. Sau khi cố định tham số, nhóm chạy lại từng mô hình và so nhãn dự đoán từng hàng trước khi dùng nhãn thật. Không có ứng viên hợp lệ thì dừng, không dùng ARI để giải quyết trường hợp đó.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.99\textwidth]{objective.pdf}
+\caption{Điểm chọn nội tại và ARI hậu nghiệm trên 190 cấu hình hợp lệ trong lưới 834. Mỗi điểm ứng với một cấu hình, một số điểm trùng nhau. Mỗi ô vuông đánh dấu điểm có $J$ cao nhất của một phương pháp. ARI chỉ được tính sau khi cố định ba lựa chọn.}
+\label{fig:objective}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Kết quả chính trên WDBC. Mỗi cột phương pháp ứng với một cấu hình đã chọn trước khi dùng nhãn thật. Cỡ cụm không tính mẫu nhiễu.}
+\label{tab:wdbc}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Đại lượng & DBSCAN & Distance & Density\\
+\midrule
+Hợp lệ / đã thử & 35/222 & 127/510 & 28/102\\
+Mã cấu hình & 35 & 271 & 772\\
+Cỡ hai cụm & 2 / 524 & 2 / 567 & 15 / 554\\
+Mẫu nhiễu & 43 & 0 & 0\\
+Độ phủ (\%) & 92,44 & 100 & 100\\
+Silhouette & 0,2657 & 0,6607 & 0,4211\\
+Điểm $J$ & 0,1700 & 0,6607 & 0,4211\\
+\midrule
+ACC & 0,6432 & 0,6309 & 0,6538\\
+\st & 0,5958 & 0,6309 & 0,6538\\
+NMI & 0,0262 & 0,0102 & 0,0681\\
+ARI & 0,0377 & 0,0048 & 0,0384\\
+AMI & 0,0220 & 0,0067 & 0,0659\\
+FMI & 0,6870 & 0,7281 & 0,7229\\
+VM & 0,0262 & 0,0102 & 0,0681\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Vì sao điểm chọn cao nhất đi cùng ARI thấp nhất?}
+
+DBSCAN chọn $\varepsilon=3{,}910966$ và MinPts bằng 2. Distance chọn $r=0{,}951461$, $m_0=2$, $\lambda=2$. Density chọn $r=0{,}731893$, $m_0=5$. Cả ba đều tìm được hai cụm, bằng số lớp thật, nhưng cỡ cụm rất chênh lệch (Bảng~\ref{tab:wdbc}). Trong 212 mẫu ác tính (M) và 357 mẫu lành tính (B), Distance tách riêng hai mẫu M. Cụm lớn còn 210 mẫu M cùng toàn bộ 357 mẫu B. Phép ghép tối ưu cho đúng 359 mẫu, chỉ hơn hai mẫu so với việc gán mọi điểm vào lớp chiếm đa số.
+
+Nếu hai mẫu biệt lập nằm xa phần còn lại, nhiều điểm trong cụm lớn có $b_i$ lớn so với $a_i$ trong \eqref{eq:sil}. Điểm trung bình khi đó có thể cao dù cụm lớn trộn hai lớp. Vì độ phủ bằng 1, $J$ bằng $S$ và không có thành phần phạt sự mất cân đối. FMI cũng khá cao vì một cụm rất lớn giữ được nhiều cặp cùng lớp. ARI điều chỉnh theo số cặp mà phân bố biên như vậy đã có thể tạo ra ngẫu nhiên.
+
+Trong Hình~\ref{fig:objective}, cả ba điểm được chọn nằm thấp trên trục ARI. Tương quan hạng Spearman giữa $J$ và ARI ở các cấu hình hợp lệ lần lượt là $-0{,}610$, $-0{,}178$ và $-0{,}258$ cho DBSCAN, Distance và Density. Đây là thống kê mô tả trên các lưới có nhiều phân hoạch lặp, không phải ba kiểm định trên các quan sát độc lập.
+
+\textbf{Tách ghép và gán lại.} Distance gom được 106 nhóm, ghép còn bốn thành phần rồi gán lại hai mẫu. Density tạo 191 nhóm và 95 thành phần, phải gán lại 103 mẫu. Nếu giữ các mẫu ấy là nhiễu, Density đạt độ phủ 81,90\% và ARI 0,1080. Gán lại nâng \st{} từ 0,5694 lên 0,6538 nhưng ARI giảm còn 0,0384. Mức tăng số mẫu ghép đúng và mức thay đổi quan hệ theo cặp vì thế có thể đi theo hai hướng khác nhau.
+
+\textbf{So trên cùng bán kính.} Hai cấu hình chính có số nhóm khác nhau, nên không thể quy mọi chênh lệch cho luật ghép. Trong 510 đối chiếu cùng bán kính, cùng $m_0$ và nhóm ban đầu, Distance cho ít thành phần trước xử lý hơn Density ở cả 408 trường hợp có $\lambda\ge1{,}25$. Khi $\lambda=1{,}1$, Distance lại cho nhiều thành phần hơn ở 90 trong 102 trường hợp. Hệ số ghép quyết định mức độ liên thông ngay cả khi bước gom hoàn toàn giống nhau.
+
+\subsection{Độ nhạy hậu nghiệm với cỡ cụm tối thiểu}\label{sec:tau}
+
+Sau khi nhận thấy cụm rất nhỏ trong cả ba kết quả chính, nhóm giữ quy tắc \eqref{eq:objective} và thêm điều kiện về tỷ lệ mẫu trong cụm nhỏ nhất trên số mẫu được phủ. Đặt $n_{\min}$ là cỡ cụm nhỏ nhất sau khi loại nhãn nhiễu. Với mỗi ngưỡng $\tau$, nhóm chọn lại trên đúng lưới đã lưu.
+\begin{equation}\label{eq:tau}
+\frac{n_{\min}}{h}\ge\tau,\qquad
+\tau\in\{0,\ 0{,}025,\ 0{,}05,\ 0{,}10\}.
+\end{equation}
+
+\begin{table}[!t]
+\caption{ARI theo điều kiện hậu nghiệm \eqref{eq:tau}. Dấu gạch chỉ trường hợp không có cấu hình hợp lệ.}
+\label{tab:tau}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Phương pháp & 0\% & 2,5\% & 5\% & 10\%\\
+\midrule
+DBSCAN & 0,0377 & 0,2684 & 0,2684 & ---\\
+Distance & 0,0048 & 0,0411 & 0,5444 & 0,5444\\
+Density & 0,0384 & 0,0384 & 0,6992 & 0,6992\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Bảng~\ref{tab:tau} phục hồi chính xác mốc gốc ở 0\%. Tại 5\%, hai cụm của Distance có 139 và 430 mẫu, còn Density có 170 và 399 mẫu. DBSCAN chỉ phủ 306/569 mẫu. Khi tăng ngưỡng lên 10\%, DBSCAN không còn ứng viên. Giữ ô này trống cho thấy cái giá về độ phủ khi thu hẹp tập cấu hình. Chưa có bằng chứng rằng 5\% là ngưỡng tốt nhất trên dữ liệu khác. Nếu lớp hiếm là đối tượng cần tìm, điều kiện này còn có thể loại mất cấu trúc có ích.
+
+\textbf{Độ nhạy số của DBSCAN.} Các cấu hình 2, 17 và 124 có một cặp ở biên $\varepsilon$ trong mỗi cấu hình. Ở mã 124, khoảng cách tính bằng \texttt{pdist} giữa hàng 431 và 547 bằng $\varepsilon$ ở độ chính xác 64 bit. Khi đổi cách truy vấn từ vét cạn sang cây, số mẫu được phủ giảm từ 322 xuống 317 và lựa chọn ở 2,5\% và 5\% chuyển từ mã 123 sang 124. Thứ tự phép tính số thực có thể làm thay đổi so sánh tại biên. Nhóm giữ nguyên $\varepsilon$, tách bảng tham chiếu có mã băm khỏi bảng tính lại và ghi nguồn dùng cho mỗi phân tích. Trên máy nghiệm thu, hai nguồn cho cùng bốn bảng hậu nghiệm khi dùng cùng cách truy vấn.
+
+\subsection{Giao thức bổ sung với 228 cấu hình}\label{sec:team}
+
+Giao thức thứ hai tối đa hóa $S$ với ít nhất hai cụm, độ phủ từ 80\% và mỗi cụm có ít nhất 29 mẫu, tức làm tròn lên 5\% của \emph{toàn bộ} 569 mẫu. Khác với \eqref{eq:tau}, mẫu số cố định dù thuật toán loại nhiễu. Khi không có ứng viên, thử ngưỡng 10 mẫu và độ phủ 50\%, sau đó mới bỏ hai ràng buộc này. Chỉ DBSCAN phải dùng mức thứ hai. Nếu bằng điểm, ưu tiên độ phủ rồi thứ tự quét.
+
+Ba ngưỡng số mẫu là 5, 10 và 15. Với mỗi ngưỡng, DBSCAN thử $\varepsilon$ từ 1,5 đến 5,5 bước 0,25. Distance giữ $\lambda=1{,}5$ và thử $r$ từ 0,20 đến 0,60 bước 0,025. Mỗi luật Density dùng $r$ từ 0,30 đến 0,80 với cùng bước. Như vậy có 51 cấu hình DBSCAN, 51 Distance và 63 cho mỗi luật Density. Hai đối chứng bổ sung gồm trọng tâm ở cấu hình đã chọn của Distance và K-Means++ với $k=2$, mười khởi tạo và hạt giống 2026. K-Means biết trước số lớp nên có thêm thông tin.
+
+\begin{table}[!t]
+\caption{Đối chiếu bổ sung trên 569 mẫu. Hai hàng cuối không tham gia quá trình chọn trên lưới 228.}
+\label{tab:team}
+\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Phương pháp & Cỡ cụm & $S$ & ARI & \st\\
+\midrule
+DBSCAN & 17 / 288 & 0,2941 & 0,2649 & 0,4780\\
+Distance & 168 / 401 & 0,3341 & 0,6991 & 0,9192\\
+Density, \texttt{union} & 143 / 426 & 0,3359 & 0,5663 & 0,8787\\
+Density, \texttt{min\_ball} & 143 / 426 & 0,3359 & 0,5663 & 0,8787\\
+\midrule
+Trọng tâm & 169 / 400 & 0,3335 & 0,7051 & 0,9209\\
+K-Means++ & 194 / 375 & 0,3434 & 0,6536 & 0,9051\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Bảng~\ref{tab:team} cho thấy Distance đạt ARI 0,6991. Nếu bỏ ràng buộc trên chính lưới này, Distance chọn hai cụm 14 và 555 mẫu, $S=0{,}4517$ nhưng ARI chỉ 0,0357. Phép so này làm rõ tác động của ràng buộc trong cùng miền tham số. So trực tiếp với lưới 834 còn thay cả miền tìm kiếm và điểm chọn. Đặc biệt, ARI 0,6992 của Density tại $\tau=5\%$ và 0,6991 của Distance trong bảng này thuộc hai giao thức khác nhau.
+
+Hai luật Density chọn $r=0{,}45$, $m_0=5$ và cho cùng nhãn. Trong 220 cặp tâm có thể tích giao dương và có mẫu chung, $f$ trung bình chỉ 0,000426 và lớn nhất 0,002981. Một mẫu chung thường đủ để vượt cả hai ngưỡng. Trái lại, trên Flame, Hình~\ref{cx:flame} cho thấy một mẫu có thể phân biệt hai luật. Kết quả trên một bộ 30 chiều chưa tách riêng ảnh hưởng của số chiều, bán kính và phân bố điểm.
+
+\section{Độ ổn định và chi phí thực nghiệm}\label{sec:repeat}
+
+\subsection{Chọn lại tham số trên mười tập huấn luyện}
+
+Một lần chia có thể làm đổi thứ hạng so với kết quả trên toàn bộ dữ liệu. Nhóm giữ lần chia ban đầu với hạt giống 2026 và lặp lại cho các giá trị liên tiếp đến 2035. Mỗi lần chia phân tầng dùng 455 mẫu huấn luyện và 114 mẫu kiểm tra giống nhau cho hai phương pháp. Quy ước B bằng 0 và M bằng 1 chỉ dùng khi tạo chỉ số phân tầng để tái hiện thứ tự mẫu. Nhóm tính lại trung bình và độ lệch chuẩn trên tập huấn luyện rồi dùng chúng để biến đổi cả hai tập.
+
+Chỉ xét 51 cấu hình Distance và 63 cấu hình Density \texttt{union} của giao thức bổ sung. Mỗi nhánh chọn Silhouette hữu hạn cao nhất trên tập huấn luyện với ít nhất hai cụm, mỗi cụm từ 23 mẫu. Khi bằng nhau, giữ cấu hình gặp trước. Không nới ngưỡng. Nếu không có cấu hình, giữ bản ghi không hợp lệ và để trống chỉ số. Sau khi chọn, nhóm huấn luyện lại, gọi \texttt{CLASSIX.predict} theo \eqref{cx:18} trên tập kiểm tra rồi mới chấm bằng nhãn thật. Phép ghép Hungarian được tính riêng cho mỗi tập để đánh giá sự tương ứng giữa hai phân hoạch.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.92\textwidth]{stability.pdf}
+\caption{ARI trên 114 mẫu kiểm tra qua mười lần chia WDBC. Mỗi đoạn nối hai kết quả trên cùng lần chia. Hộp bên phải biểu diễn khoảng tứ phân vị và trung vị. Tất cả các lần chia, kể cả giá trị thấp của Density tại 2034, đều được giữ khi tính thống kê.}
+\label{fig:repeat}
+\end{figure*}
+
+Cả hai phương pháp đều có mười lần hợp lệ. Với các giá trị $v_1,\ldots,v_b$ của một độ đo trên $b$ lần hợp lệ, nhóm tính trung bình $\bar v$ và độ lệch chuẩn mẫu $s_v$ khi $b>1$.
+\begin{equation}\label{eq:std}
+\bar v=\frac1b\sum_{j=1}^b v_j,\qquad
+s_v=\sqrt{\frac{\sum_{j=1}^b(v_j-\bar v)^2}{b-1}}.
+\end{equation}
+
+\begin{table}[!t]
+\caption{Sáu độ đo trên tập kiểm tra. Mỗi phương pháp có mười lần hợp lệ. Hai cột lần lượt là trung bình và độ lệch chuẩn mẫu.}
+\label{tab:stability}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Distance} & \multicolumn{2}{c}{Density \texttt{union}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Độ đo & $\bar v$ & $s_v$ & $\bar v$ & $s_v$\\
+\midrule
+\rowsinput summary_body.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Ở lần chia 2026, Distance chọn $r=0{,}325$, $m_0=10$ và đạt ARI kiểm tra 0,6438. Density chọn $r=0{,}50$, $m_0=10$ và đạt 0,6734. Kết quả này trùng lần chia đã lưu trước khi mở rộng. Hình~\ref{fig:repeat} và Bảng~\ref{tab:stability} cho thấy Distance có ARI trung bình cao hơn khoảng 0,0110. Tuy nhiên, trung vị của Density là 0,6589 so với 0,6442 của Distance. Mỗi phương pháp thắng năm lần và không có hòa khi xét giá trị chưa làm tròn. ARI của Distance trải từ 0,3551 đến 0,8625, còn Density từ 0,0534 đến 0,7975.
+
+\subsection{Hai cơ chế dẫn tới kết quả thấp}
+
+\textbf{Cụm lệch ngay trên tập huấn luyện.} Ở lần chia 2034, Density có 11 cấu hình hợp lệ. Bán kính tương đối 0,60 và $m_0=5$ cho Silhouette huấn luyện cao nhất, 0,3583. Hai cụm có 27 và 428 mẫu nên vẫn qua ngưỡng 23, dù ARI huấn luyện chỉ 0,0925. Khi dự đoán, cụm nhỏ chỉ nhận 4/114 mẫu, ARI còn 0,0534. Distance trên cùng tập kiểm tra có hai cụm 27 và 87 mẫu, ARI 0,5312. Ràng buộc cỡ cụm khi học không buộc các mẫu mới phân bổ theo tỷ lệ tương tự.
+
+\textbf{Cùng tham số nhưng thay dữ liệu.} Distance ở hai lần 2026 và 2035 chọn cùng $r=0{,}325$ và $m_0=10$, song cỡ cụm nhỏ trên tập kiểm tra giảm từ 31 xuống 20 và ARI giảm từ 0,6438 xuống 0,3551. Tập huấn luyện, thống kê chuẩn hóa, bán kính thực và thành phần tập kiểm tra đều có thể thay đổi. Chỉ nhìn hai siêu tham số chưa đủ để dự đoán độ ổn định. Phụ lục~\ref{app:seeds} ghi cả mười lần chia.
+
+Các tập kiểm tra có thể dùng lại cùng một mẫu. Do đó, độ lệch chuẩn mô tả biến thiên của quy trình trên WDBC. Nhóm không suy ra ưu thế tổng quát hoặc xem mười lần chia là mười bộ dữ liệu độc lập.
+
+\subsection{Thời gian và khả năng tái lập}
+
+Trên cùng máy Windows 11 với CPython 3.12.14, nhóm giới hạn thư viện tính toán ở một luồng, làm nóng ba lượt rồi đo 20 lượt cho mỗi cấu hình chính, luân phiên thứ tự. Trung vị thời gian \texttt{fit} và khoảng tứ phân vị tính bằng ms lần lượt là 3,989 và 1,681 cho DBSCAN, 7,248 và 1,829 cho Distance, 25,527 và 6,926 cho Density. Thời gian này loại chi phí chuẩn hóa, đánh giá và vẽ hình. Quét cả lưới 834 và tính chỉ số nội tại mất khoảng 10,08 giây trong lần chạy tham chiếu.
+
+Ở bước gom, PC1 giúp Distance bỏ qua 69,71\% số cặp so với lượt duyệt đủ, còn Density bỏ qua 71,59\%. Ở bước ghép, các tỷ lệ giảm còn 18,78\% và 28,85\%. Density cần thêm 191 truy vấn cây. Số cặp là thông tin về cơ chế lọc. Thời gian còn phụ thuộc vào cách cài đặt và số nhóm. Không thể lấy chênh lệch giữa mã Python của nhóm với DBSCAN trong thư viện để suy ra độ phức tạp tiệm cận.
+
+Cả 108 kiểm thử đơn vị đều đạt. Nhóm chạy độc lập bốn notebook trong môi trường cài mới. Ngoài cột thời gian, 48 bảng CSV khớp mốc tham chiếu. Cả 58 tệp hình tĩnh trùng từng byte. Phiên bản Windows khác nhau giữa lần đo gốc và lần kiểm tra. Các bảng thời gian dùng số đo gốc để giữ cùng điều kiện giữa văn bản và nhật ký thực nghiệm ở Phụ lục~\ref{app:trace}.

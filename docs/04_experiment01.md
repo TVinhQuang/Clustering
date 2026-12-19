@@ -1,5 +1,7 @@
 # Thực nghiệm 01 · Đọc kết quả và kiểm tra lại
 
+Chạy `python -m src.experiment01` để xuất bảng và hình vào `results/01_real_datasets/rerun/`. Notebook trong dự án mặc định dùng thư mục con `notebook/`. Lệnh `python -m src.reference01` xuất bản so sánh riêng trong `rerun/`. Bản nhãn đi kèm và kết quả gốc giữ nguyên. Xem [nghiệm thu](09_verification.md).
+
 ## 1. Phạm vi và nguồn
 
 Tái hiện **3 trong 8 bộ dữ liệu và 3 phương pháp** ở [Bảng 2, trang 15](../paper/paper.pdf#page=15). Bảng này trình bày kết quả theo cấu hình đã chọn trên các bộ dữ liệu có nhãn. Dùng lại các tham số đó giúp kiểm tra khả năng tái hiện. Kết quả chưa cho biết hiệu quả khi chọn tham số cho dữ liệu chưa biết nhãn.

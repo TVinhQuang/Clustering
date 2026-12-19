@@ -1,5 +1,7 @@
 # Thực nghiệm 02 · Sáu bộ Shape
 
+Chạy `python -m src.experiment02` để xuất bảng và hình vào `results/02_shape_datasets/rerun/`. Notebook trong dự án ghi dưới `notebook/`. Lệnh `python -m src.reference02` tạo bản so sánh mới trong `rerun/`, giữ nguyên tệp nhãn tham khảo trong `data/`. Xem [nghiệm thu](09_verification.md).
+
 ## 1. Câu hỏi và cách đọc
 
 DBSCAN có tách được hình dạng phức tạp tốt hơn CLASSIX khi được phép để lại điểm nhiễu? Xem cùng lúc **ARI so với nhãn thật**, **độ phủ** và **ACC_strict**. Với Pathbased, DBSCAN dẫn đầu theo ARI nhưng chỉ gán cụm hợp lệ cho 166/300 điểm.

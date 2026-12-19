@@ -17,5 +17,8 @@ def run_reference(directory):
 
 if __name__ == "__main__":
     result = run_reference(ROOT / "classix-master")
-    SNAPSHOT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(f"Đã lưu nhãn đối chiếu {result['version']} ở {SNAPSHOT}")
+    from .outputs import result_dir
+    target = result_dir(ROOT / "results/02_shape_datasets") / SNAPSHOT.name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(f"Đã lưu nhãn đối chiếu {result['version']} ở {target}")

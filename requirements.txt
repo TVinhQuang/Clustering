@@ -1,8 +1,9 @@
-# Thực nghiệm 01 và 02, đã kiểm tra trên CPython 3.12
+# Thực nghiệm 01–04, đã kiểm tra trên CPython 3.12
 numpy==2.5.5
 scipy==1.18.1
 pandas==3.1.2
 scikit-learn==1.7.2
+threadpoolctl==3.8.0
 matplotlib==3.11.2
 Pillow==13.0.0
 

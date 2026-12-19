@@ -1,0 +1,178 @@
+{
+  "experiment": "experiment-04-team-protocol",
+  "source_commit": "a0d30885fa3ca34136614eb2bb890927f087da8f",
+  "parent_run": "umlozmfz",
+  "parent_url": "https://wandb.ai/fastthe51-c-nh-n/classix-reproduction/runs/umlozmfz",
+  "python": "3.12.14",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.7.2",
+    "matplotlib": "3.11.2",
+    "threadpoolctl": "3.8.0"
+  },
+  "seed": 2026,
+  "dataset": "WDBC",
+  "sha256": {
+    "wdbc.data": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a",
+    "WDBC.csv": "ae64e5b7766be9401e88c4d2e35945964704ef24276119bf78546ec9847361b2",
+    "WDBC_labels.csv": "876367de31bb18b36015d31e87fd83f020b10547be713312ee3a2b0c259e8629"
+  },
+  "preprocessing": "Z-score ddof=0, 30D",
+  "ranges": {
+    "dbscan": [
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0,
+      3.25,
+      3.5,
+      3.75,
+      4.0,
+      4.25,
+      4.5,
+      4.75,
+      5.0,
+      5.25,
+      5.5
+    ],
+    "distance": [
+      0.2,
+      0.225,
+      0.25,
+      0.275,
+      0.3,
+      0.325,
+      0.35,
+      0.375,
+      0.4,
+      0.425,
+      0.45,
+      0.475,
+      0.5,
+      0.525,
+      0.55,
+      0.575,
+      0.6
+    ],
+    "density": [
+      0.3,
+      0.325,
+      0.35,
+      0.375,
+      0.4,
+      0.425,
+      0.45,
+      0.475,
+      0.5,
+      0.525,
+      0.55,
+      0.575,
+      0.6,
+      0.625,
+      0.65,
+      0.675,
+      0.7,
+      0.725,
+      0.75,
+      0.775,
+      0.8
+    ]
+  },
+  "min_values": [
+    5,
+    10,
+    15
+  ],
+  "models": {
+    "dbscan": {
+      "eps": 2.5,
+      "min_samples": 10,
+      "metric": "euclidean",
+      "n_jobs": 1
+    },
+    "distance": {
+      "method": "distance",
+      "min_pts": 5,
+      "radius": 0.3,
+      "scale": 1.5,
+      "density_rule": "union",
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "density_union": {
+      "method": "density",
+      "min_pts": 5,
+      "radius": 0.45,
+      "scale": 1.5,
+      "density_rule": "union",
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "density_min_ball": {
+      "method": "density",
+      "min_pts": 5,
+      "radius": 0.45,
+      "scale": 1.5,
+      "density_rule": "min_ball",
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "distance_centroid": {
+      "method": "distance",
+      "min_pts": 5,
+      "radius": 0.3,
+      "scale": 1.5,
+      "density_rule": "union",
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign",
+      "representative": "centroid"
+    },
+    "kmeans": {
+      "n_clusters": 2,
+      "init": "k-means++",
+      "n_init": 10,
+      "random_state": 2026
+    }
+  },
+  "selection": "Silhouette, coverage, grid order. k>=2, min size >=5% n and coverage>=80%, then size>=10 and coverage>=50%, then any finite silhouette",
+  "candidates": {
+    "dbscan": 21,
+    "distance": 55,
+    "density_union": 108,
+    "density_min_ball": 171
+  },
+  "split": "stratified B=0 M=1, train-only scaling and selection, predict held-out 20%",
+  "holdout_models": {
+    "distance": {
+      "method": "distance",
+      "min_pts": 10,
+      "radius": 0.325,
+      "scale": 1.5,
+      "density_rule": "union",
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    },
+    "density_union": {
+      "method": "density",
+      "min_pts": 10,
+      "radius": 0.5,
+      "scale": 1.5,
+      "density_rule": "union",
+      "extent": "median_norm",
+      "pc1_sign": "first_nonpositive",
+      "outliers": "reassign"
+    }
+  },
+  "oracle": "Post hoc maximum ARI among k>=2 in this grid only",
+  "identical_density_labels": true
+}

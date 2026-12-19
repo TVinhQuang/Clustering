@@ -1,3 +1,13 @@
 # Giữ byte gốc để kiểm tra SHA-256 trên Windows và Linux.
+*.pdf binary
+*.png binary
 data/real/*.csv -text whitespace=cr-at-eol
+data/reference04/*.csv -text
 data/shape/*.txt -text whitespace=cr-at-eol
+results/04_new_dataset/parameter_search.csv -text
+results/*/supplement/original/** -text
+
+# Giữ cách xuống dòng của mã và bảng đã nhúng khi Git tự đổi LF/CRLF.
+src/*.py text eol=lf
+data/table[25].csv text eol=lf
+data/reference0[12].json text eol=crlf

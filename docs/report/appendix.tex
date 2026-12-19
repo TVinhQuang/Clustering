@@ -1,0 +1,75 @@
+\appendices
+\section{Đối chiếu các giá trị công bố}\label{app:repro}
+Bảng~\ref{tab:full} trình bày ba giá trị cho mỗi chỉ số. Cột gốc là số in trong Bảng 2 và Bảng 5 của Chen và Güttel \cite{chen_classix}. Cột nhóm dùng năm chữ số thập phân. Sai lệch $e$ tính theo \eqref{eq:err} từ giá trị chưa làm tròn, đơn vị phần trăm. Các hàng DBSCAN dùng scikit-learn. Hai hàng CLASSIX trên mỗi bộ dùng mã của nhóm.
+
+\begin{table}[!h]
+\caption{Đối chiếu 108 giá trị trên chín bộ dữ liệu. Ba bộ đầu thuộc TN01, sáu bộ sau thuộc TN02.}
+\label{tab:full}
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll*{4}{rrr}@{}}
+\toprule
+& & \multicolumn{3}{c}{ARI} & \multicolumn{3}{c}{AMI} & \multicolumn{3}{c}{FMI} & \multicolumn{3}{c}{VM}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
+Dữ liệu & Phương pháp & Gốc & Nhóm & $e$ & Gốc & Nhóm & $e$ & Gốc & Nhóm & $e$ & Gốc & Nhóm & $e$\\
+\midrule
+\rowsinput comparison_body.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Kiểm tra TN01 và TN02.} Mỗi bộ đóng góp 12 giá trị cho Bảng~\ref{tab:full}. Để kiểm tra tác động của nhiễu, dùng thêm \texttt{outliers.csv} trong thư mục từng thí nghiệm để so số mẫu được gán cụm và điểm số của từng cách xử lý. Không thể suy ra số mẫu nhiễu chỉ từ ARI.
+
+\clearpage
+\section{Mười lần chia phân tầng trên WDBC}\label{app:seeds}
+Bảng~\ref{tab:seeds} ghi hệ số bán kính $r$, ngưỡng $m_0$, số cấu hình hợp lệ $u$ trên tập huấn luyện, cỡ hai cụm và ARI trên tập kiểm tra. Mỗi lần chia có 455 mẫu để học và 114 mẫu để đánh giá, gồm 72 mẫu B và 42 mẫu M. Hai cỡ cụm được xếp tăng dần, không biểu thị lớp B hoặc M.
+
+\begin{table}[!h]
+\caption{Tham số chọn trên tập huấn luyện và phân hoạch dự đoán cho từng hạt giống.}
+\label{tab:seeds}
+\centering\small
+\begin{tabular*}{.95\textwidth}{@{\extracolsep{\fill}}r*{2}{rrrrr}@{}}
+\toprule
+&\multicolumn{5}{c}{CLASSIX Distance}&\multicolumn{5}{c}{CLASSIX Density \texttt{union}}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Hạt giống & $r$ & $m_0$ & $u$ & Cỡ cụm & ARI & $r$ & $m_0$ & $u$ & Cỡ cụm & ARI\\
+\midrule
+\rowsinput splits_body.tex
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Cách đọc.} So sánh hai cột ARI trên cùng hàng giữ cố định tập kiểm tra. Ở lần chia 2034, dù hai nhánh cùng chọn $m_0=5$, cụm nhỏ của Distance có 27 mẫu, còn cụm nhỏ của Density chỉ có 4 mẫu.
+
+\section{Nguồn số liệu và cách đối chiếu}\label{app:trace}
+Bảng~\ref{tab:trace} nối các kết quả trong báo cáo với tệp dữ liệu và nhật ký thực nghiệm trên Weights \& Biases. Nhấn vào mã ở cột cuối để xem lần chạy tương ứng. Tên tệp tính từ thư mục con của từng thí nghiệm trong \texttt{results/}, lần lượt là \texttt{01\_real\_datasets}, \texttt{02\_shape\_datasets}, \texttt{03\_ablation\_study} và \texttt{04\_new\_dataset}.
+
+\begin{table}[!h]
+\caption{Tệp đối chiếu và nhật ký cho từng câu hỏi thực nghiệm.}
+\label{tab:trace}
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllr@{}}
+\toprule
+TN & Nội dung kiểm tra & Tệp đối chiếu & Nhật ký\\
+\midrule
+01 & 36 giá trị trên ba bộ thực & \texttt{comparison.csv} & \runid{ec0nlhas}\\
+02 & 72 giá trị trên sáu bộ hình dạng & \texttt{comparison.csv} & \runid{ufqwardh}\\
+\midrule
+03 & Đại diện ở ngưỡng cố định & \texttt{comparison.csv} & \runid{0qeoj0lg}\\
+03 & Quét 198 cấu hình & \texttt{supplement/scale\_sweep.csv} & \runid{4uus5kt3}\\
+03 & Thời gian sau bước gom & \texttt{runtime\_samples.csv} & \runid{jyc1jq48}\\
+\midrule
+04 & Lưới chính 834 cấu hình & \texttt{parameter\_search.csv} & \runid{umlozmfz}\\
+04 & Độ nhạy theo cỡ cụm tối thiểu & \texttt{cluster\_size\_selection.csv} & \runid{bznj0gvf}\\
+04 & Lưới bổ sung 228 cấu hình & \texttt{supplement/grid\_internal.csv} & \runid{tdpth9rx}\\
+04 & Mười lần chia phân tầng & \texttt{stability/detail.csv} & \runid{qkuqhxar}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Kiểm tra TN03.} Dùng \texttt{edges.csv} để xác định cạnh xuất hiện hoặc biến mất và \texttt{assignments.csv} để xem điểm nào đổi cụm. Ở phép quét ngưỡng, trích hai hàng tại $\lambda=1{,}5$ trên mỗi bộ rồi đối chiếu với Bảng~\ref{tab:ablate} trước khi so sánh toàn bộ các đường ở Hình~\ref{fig:sweep}.
+
+\textbf{Kiểm tra TN04.} Khôi phục lựa chọn trên lưới chính bằng \eqref{eq:objective} trước khi đọc \texttt{posthoc.csv}. Đối với lưới bổ sung, chỉ dùng \texttt{supplement/grid\_internal.csv} để chọn tham số. Khi đọc Bảng~\ref{tab:seeds}, mỗi cặp kết quả đến từ một lần chọn lại trên 455 mẫu. Không dùng cấu hình đã chọn trên cả 569 mẫu để dự đoán cho tập kiểm tra.
+
+\textbf{Môi trường chạy.} Bốn tệp \texttt{.ipynb} trong \texttt{notebooks/} đã được kiểm tra bằng Jupyter cục bộ. Tệp \texttt{README.md} hướng dẫn cài đặt và mở từng notebook trên Google Colab.
