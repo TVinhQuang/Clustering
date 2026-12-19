@@ -1,6 +1,6 @@
 # Nghiệm thu CLASSIX và báo cáo thực nghiệm
 
-**Kết luận.** [Báo cáo IEEE](../Report.pdf) sử dụng các số liệu đã kiểm tra và trình bày riêng kết quả đã khóa, phân tích hậu nghiệm và giao thức bổ sung. Bốn notebook đã chạy cục bộ với Jupyter. Nhóm chưa kiểm tra trực tiếp trên Google Colab.
+**Kết luận.** [Báo cáo IEEE](../Report.pdf) sử dụng các số liệu đã kiểm tra và trình bày riêng kết quả đã khóa, phân tích hậu nghiệm và giao thức bổ sung. Nhóm đã chạy thành công cả bốn notebook trên Google Colab và Jupyter cục bộ.
 
 ## Bằng chứng từ bốn thực nghiệm
 
@@ -70,5 +70,5 @@ Sau mốc 108 bài kiểm thử trong báo cáo, nhóm điều chỉnh [bốn b�
 
 ## Giới hạn trước khi nộp
 
-- Chưa chạy trực tiếp trên Google Colab hoặc thử các phiên bản khác trong khoảng cho phép của ô cài đặt. Jupyter trên Windows cảnh báo về cơ chế vòng lặp sự kiện và kênh TCP của kernel cục bộ. Marimo cảnh báo không đọc được cấu hình người dùng trong một lần kiểm tra. Cả bốn notebook vẫn hoàn tất.
-- Theo hướng dẫn mới của giảng viên, nhóm dùng Google Colab để chia sẻ bốn notebook. [Bảng trong README](../README.md#chạy-thực-nghiệm-và-mở-notebook) dẫn tới bốn tệp trên nhánh `main`. Kết quả kiểm tra Jupyter chỉ áp dụng cho môi trường cục bộ đã mô tả ở trên.
+- **Google Colab.** Nhóm xác nhận cả bốn notebook trong [bảng liên kết](../README.md#chạy-thực-nghiệm-và-mở-notebook) đều chạy thành công trên Colab. Các phép đối chiếu 48 bảng CSV và 58 tệp hình ở trên được thực hiện trong môi trường cục bộ.
+- **Môi trường cục bộ.** Jupyter trên Windows cảnh báo về cơ chế vòng lặp sự kiện và kênh TCP của kernel. Marimo cảnh báo không đọc được cấu hình người dùng trong một lần kiểm tra. Cả bốn notebook vẫn hoàn tất. Nhóm chưa thử hết các phiên bản thư viện trong khoảng cho phép của ô cài đặt.

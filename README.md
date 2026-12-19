@@ -189,7 +189,7 @@ Các lệnh bên dưới dùng `python` của môi trường ảo. Trên Windows
 
 Mở từng tệp độc lập trong một phiên mới và chọn **Run all**. Khi chạy trong dự án, notebook ưu tiên mã ở máy và ghi vào thư mục con `notebook/` của thực nghiệm. Khi chỉ có tệp ipynb, ô mã đầu tiên tạo bản sao mã nguồn và dữ liệu đi kèm. Kết quả nằm dưới `results/<tên thực nghiệm>/`. W&B mặc định tắt, không cần khóa API.
 
-**Chạy trên Google Colab.** Chọn liên kết **Mở** trong bảng để mở tệp `.ipynb` từ nhánh `main` trên GitHub. Cũng có thể tải tệp từ cột **Tải tệp độc lập** rồi chọn **File → Upload notebook** trên [Google Colab](https://colab.research.google.com/). Nhóm đã kiểm tra cả bốn tệp bằng Jupyter cục bộ, chưa chạy trực tiếp trên Colab.
+**Chạy trên Google Colab.** Nhóm đã chạy thành công cả bốn notebook trên Google Colab và Jupyter cục bộ. Chọn liên kết **Mở** trong bảng để dùng bản trên nhánh `main` của GitHub. Nếu đã tải tệp `.ipynb` về máy, chọn **File → Upload notebook** trên [Google Colab](https://colab.research.google.com/).
 
 ```bash
 python -m src.experiment01
